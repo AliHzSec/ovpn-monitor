@@ -16,8 +16,8 @@
   position: fixed;
   top: 14px;
   right: 14px;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   background: transparent;
   border: 1px solid var(--dc-btn-border);
   border-radius: 6px;
@@ -33,11 +33,11 @@
 
 .login-card {
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
   background: var(--bg-card);
   border: 1px solid var(--dc-line);
-  border-radius: 9px;
-  padding: 24px 24px 18px;
+  border-radius: var(--card-radius);
+  padding: clamp(22px, 18px + 1vw, 32px) clamp(20px, 16px + 1vw, 32px) clamp(18px, 15px + 0.8vw, 24px);
 }
 
 /* ── header ── */
@@ -55,22 +55,23 @@
 }
 
 .login-brand-dot {
-  width: 7px;
-  height: 7px;
+  width: var(--dot-md);
+  height: var(--dot-md);
   border-radius: 50%;
   background: var(--color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 22%, transparent);
   flex: none;
 }
 
 .login-brand-text {
-  font-size: 13.5px;
+  font-size: var(--fs-md);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text);
 }
 
 .login-title {
-  font-size: 15px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text);
@@ -84,7 +85,7 @@
 }
 
 .login-subtitle {
-  font-size: 12px;
+  font-size: var(--fs-base);
   color: var(--text-tertiary);
 }
 
@@ -100,7 +101,7 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--color-error) 8%, transparent);
   color: var(--color-error);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 
 .login-error-box svg {
@@ -119,20 +120,20 @@
 
 .login-label {
   display: block;
-  margin-bottom: 6px;
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
+  margin-bottom: 7px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-tertiary);
 }
 
 .login-field .ant-input-affix-wrapper {
-  padding: 8px 11px;
+  padding: 9px 12px;
 }
 
 .login-field .ant-form-item-explain-error {
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   padding-top: 4px;
 }
 
@@ -143,9 +144,9 @@
 }
 
 .login-submit.ant-btn {
-  height: 38px;
-  font-size: 13px;
-  font-weight: 500;
+  height: 44px;
+  font-size: var(--fs-base);
+  font-weight: 600;
 }
 
 /* ── footer ── */
@@ -155,7 +156,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--dc-hairline);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--dc-faint);
   text-align: center;
 }

@@ -4,12 +4,12 @@
    body.light/body.dark custom properties in styles/tokens.css. */
 
 .settings-page .page-grid {
-  max-width: 760px;
+  max-width: 880px;
 }
 
 /* ── SECTION HEAD ── */
 .settings-section-head-note {
-  font-size: 12px;
+  font-size: var(--fs-base);
   color: var(--text-tertiary);
 }
 
@@ -17,8 +17,8 @@
 .settings-field-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 14px 16px;
+  gap: 20px;
+  padding: 16px var(--card-pad);
   border-bottom: 1px solid var(--dc-hairline);
   transition: background 0.15s;
 }
@@ -32,14 +32,14 @@
 }
 
 .settings-field-label-wrap {
-  flex: 0 0 210px;
+  flex: 0 0 clamp(200px, 150px + 6vw, 260px);
 }
 
 .settings-field-label {
   display: block;
-  margin-bottom: 3px;
-  font-size: 12.5px;
-  font-weight: 500;
+  margin-bottom: 4px;
+  font-size: var(--fs-base);
+  font-weight: 600;
   color: var(--text);
   line-height: var(--lh-body, 1.5);
 }
@@ -48,8 +48,8 @@
 .settings-field-note {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
+  gap: 7px;
+  font-size: var(--fs-xs);
   color: var(--color-warning);
   line-height: var(--lh-body, 1.5);
 }
@@ -57,16 +57,16 @@
 .settings-field-note::before {
   content: '';
   display: inline-block;
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--color-warning);
   flex-shrink: 0;
 }
 
 .settings-field-desc {
-  font-size: 11.5px;
-  color: var(--dc-ghost);
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
   line-height: 1.55;
 }
 
@@ -78,7 +78,7 @@
 .settings-field-input-wrap .ant-input,
 .settings-field-input-wrap .ant-input-affix-wrapper {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-base);
 }
 
 /* ── FOOTER ── */
@@ -91,7 +91,7 @@
 
 .settings-form-footer-note {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--dc-faint);
 }
 
@@ -109,7 +109,7 @@
 /* ── IPV6 BOX ── */
 /* Sits below the section's settings form, same card/row styling. */
 .ipv6-card {
-  margin-top: 12px;
+  margin-top: var(--grid-gap);
 }
 
 .ipv6-switch-wrap {

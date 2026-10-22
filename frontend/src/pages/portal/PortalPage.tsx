@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { Badge, Segmented } from 'antd';
+import { Segmented } from 'antd';
 
 import { get } from '@/api/http';
 import type { Client } from '@/models/types';
@@ -150,11 +150,9 @@ export function PortalPage() {
             {portal.vpn_address ? <CopyText text={portal.vpn_address} /> : EMPTY}
           </div>
           <div className="portal-hero-badge-row">
-            {portal.online ? (
-              <Badge status="success" text="Online" />
-            ) : (
-              <Badge status="default" text="Offline" />
-            )}
+            <span className={`dc-status ${portal.online ? 'is-online' : 'is-offline'}`}>
+              {portal.online ? 'Online' : 'Offline'}
+            </span>
           </div>
           {portal.online ? (
             <div className="portal-hero-time connected">
@@ -164,6 +162,15 @@ export function PortalPage() {
             <div className="portal-hero-time last-seen">Last seen: {portal.last_seen}</div>
           ) : null}
           <div className="portal-hero-divider" />
+        </div>
+
+        {/* Filter tabs — placed above the Usage card they control */}
+        <div className="portal-filter-group">
+          <Segmented<FilterValue>
+            options={FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+            value={filter}
+            onChange={setFilter}
+          />
         </div>
 
         {/* Stats row: Usage (filtered) + All Time */}
@@ -227,14 +234,6 @@ export function PortalPage() {
           </section>
         </div>
 
-        {/* Filter tabs */}
-        <div className="portal-filter-group">
-          <Segmented<FilterValue>
-            options={FILTERS.map((f) => ({ value: f.value, label: f.label }))}
-            value={filter}
-            onChange={setFilter}
-          />
-        </div>
       </main>
 
       {/* FOOTER */}

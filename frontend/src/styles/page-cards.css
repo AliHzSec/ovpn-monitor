@@ -7,7 +7,7 @@
 .client-detail-page .ant-card,
 .settings-page .ant-card,
 .portal-page .ant-card {
-  border-radius: 9px;
+  border-radius: var(--card-radius);
   box-shadow: none;
 }
 
@@ -31,16 +31,16 @@
 /* StatCard is plain dc card chrome (see dc.css); the body stacks the big
    mono value over the optional extra/children. */
 .stat-card-body {
-  padding: 14px 16px 16px;
+  padding: var(--card-pad);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   flex: 1;
 }
 
 .stat-card-value {
   font-family: var(--font-mono);
-  font-size: 30px;
+  font-size: var(--fs-display-sm);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -49,7 +49,7 @@
 
 .stat-card-extra {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .severity-card .dc-card {
@@ -67,14 +67,14 @@
 .copy-text {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   cursor: pointer;
   font-family: var(--font-mono);
   color: var(--dc-blue);
 }
 
 .copy-text-icon {
-  font-size: 12px;
+  font-size: var(--icon-sm);
   color: var(--dc-ghost);
 }
 

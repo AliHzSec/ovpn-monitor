@@ -28,7 +28,9 @@ const initialDark = readBool(STORAGE_DARK, true);
 applyDom(initialDark);
 
 // Dark tokens follow the designer's palette (VPN Monitor.dc.html): page
-// #0b0d0f, cards #101316, borders #1a1e22, text #e6e9ec, primary #7aa2f7.
+// #0b0d0f, cards #101316, text #e6e9ec, primary #7aa2f7. Secondary greys and
+// borders are lifted a step above the mock's (#8b949e/#6e7681/#1a1e22) for
+// legible contrast; keep them in sync with body.dark in styles/tokens.css.
 const DARK_TOKENS = {
   colorBgBase: '#0b0d0f',
   colorBgLayout: '#0b0d0f',
@@ -39,12 +41,12 @@ const DARK_TOKENS = {
   colorWarning: '#d29922',
   colorError: '#f85149',
   colorText: '#e6e9ec',
-  colorTextSecondary: '#8b949e',
-  colorTextTertiary: '#6e7681',
-  colorTextQuaternary: '#57606a',
-  colorTextDescription: '#57606a',
-  colorBorder: '#1a1e22',
-  colorBorderSecondary: '#16191d',
+  colorTextSecondary: '#9da5ae',
+  colorTextTertiary: '#838c96',
+  colorTextQuaternary: '#69727c',
+  colorTextDescription: '#69727c',
+  colorBorder: '#1f2429',
+  colorBorderSecondary: '#1a1f24',
   fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
   fontFamilyCode: "'IBM Plex Mono', ui-monospace, monospace",
 };
@@ -63,25 +65,25 @@ const DARK_MENU_TOKENS = {
   darkPopupBg: '#101316',
 };
 const DARK_CARD_TOKENS = {
-  colorBorderSecondary: '#1a1e22',
-  borderRadiusLG: 9,
+  colorBorderSecondary: '#1f2429',
+  borderRadiusLG: 10,
 };
 const DARK_TABLE_TOKENS = {
-  headerBg: '#101316',
-  headerColor: '#6e7681',
+  headerBg: '#16191d',
+  headerColor: '#838c96',
   headerSplitColor: 'transparent',
-  borderColor: '#16191d',
-  rowHoverBg: '#131619',
-  rowSelectedBg: '#16191d',
-  rowSelectedHoverBg: '#1a1e22',
+  borderColor: '#1a1f24',
+  rowHoverBg: '#1c232b',
+  rowSelectedBg: '#1b2026',
+  rowSelectedHoverBg: '#1f2429',
 };
 const DARK_SEGMENTED_TOKENS = {
   trackBg: '#0b0d0f',
-  itemColor: '#8b949e',
-  itemHoverBg: '#131619',
+  itemColor: '#9da5ae',
+  itemHoverBg: '#171c21',
   itemHoverColor: '#e6e9ec',
-  itemSelectedBg: '#16191d',
-  itemSelectedColor: '#e6e9ec',
+  itemSelectedBg: '#1e2a40',
+  itemSelectedColor: '#7aa2f7',
 };
 const DARK_MODAL_TOKENS = {
   contentBg: '#101316',
@@ -93,8 +95,8 @@ const DARK_TOOLTIP_TOKENS = {
   colorTextLightSolid: '#c9d1d9',
 };
 const STATISTIC_TOKENS = {
-  contentFontSize: 17,
-  titleFontSize: 11,
+  contentFontSize: 19,
+  titleFontSize: 12,
 };
 const LIGHT_CONTRAST_TOKENS = {
   colorTextDescription: 'rgba(0, 0, 0, 0.58)',
@@ -112,6 +114,18 @@ const LIGHT_BUTTON_TOKENS = {
 const FONT_TOKENS = {
   fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
   fontFamilyCode: "'IBM Plex Mono', ui-monospace, monospace",
+};
+// Base size + control heights for both modes. antd's 14px/32px defaults sat
+// under the panel's fluid type scale (styles/tokens.css); 15px with 36px
+// controls keeps inputs, buttons and the filter tabs proportional to it and
+// comfortably clickable. Component-level font sizes are further overridden
+// with the fluid --fs-* steps in styles/dc.css.
+const SIZE_TOKENS = {
+  fontSize: 15,
+  controlHeight: 36,
+  controlHeightSM: 28,
+  controlHeightLG: 42,
+  borderRadius: 8,
 };
 
 // hashed:false drops the `:where(.css-<hash>)` wrapper antd puts around every
@@ -133,7 +147,7 @@ export function buildAntdThemeConfig(isDark: boolean): ThemeConfig {
     return {
       ...SHARED_STYLE_CONFIG,
       algorithm: antdTheme.defaultAlgorithm,
-      token: { ...LIGHT_CONTRAST_TOKENS, ...FONT_TOKENS },
+      token: { ...LIGHT_CONTRAST_TOKENS, ...FONT_TOKENS, ...SIZE_TOKENS },
       components: {
         Statistic: STATISTIC_TOKENS,
         Button: LIGHT_BUTTON_TOKENS,
@@ -143,7 +157,7 @@ export function buildAntdThemeConfig(isDark: boolean): ThemeConfig {
   return {
     ...SHARED_STYLE_CONFIG,
     algorithm: antdTheme.darkAlgorithm,
-    token: DARK_TOKENS,
+    token: { ...DARK_TOKENS, ...SIZE_TOKENS },
     components: {
       Layout: DARK_LAYOUT_TOKENS,
       Menu: DARK_MENU_TOKENS,

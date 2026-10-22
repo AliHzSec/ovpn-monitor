@@ -3,18 +3,18 @@
    body.light/body.dark custom properties in styles/tokens.css. */
 
 .client-detail-page .client-breadcrumb {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ── CLIENT HEADER CARD ── */
 .client-detail-page .client-head-card {
-  padding: 16px;
+  padding: var(--card-pad);
 }
 
 .client-detail-page .client-head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
@@ -23,20 +23,27 @@
   border: 1px solid var(--dc-line);
   color: var(--dc-value);
   font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: 500;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  border-radius: 12px;
   flex-shrink: 0;
+}
+
+.client-detail-page .client-avatar.ant-avatar.is-online {
+  border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+  color: var(--color-success);
 }
 
 .client-detail-page .client-head-main {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .client-detail-page .client-name {
-  font-size: 15px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: var(--lh-tight, 1.25);
@@ -53,24 +60,14 @@
 /* ── INFO GRID (connection details) ── */
 .client-detail-page .info-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-@media (max-width: 900px) {
-  .client-detail-page .info-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .client-detail-page .info-grid {
-    grid-template-columns: 1fr;
-  }
+  /* As many ≥300px columns as fit (3 on desktop, 2 on laptops, 1 on
+     phones), so label/value rows never get squeezed into wrapping. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--grid-gap);
 }
 
 .client-detail-page .info-card-body {
-  padding: 6px 16px 10px;
+  padding: 4px var(--card-pad) 8px;
 }
 
 /* Label/value rows mirror the overview's System Info card: hairline-separated,
@@ -85,7 +82,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 14px;
-  padding: 9px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--dc-hairline);
 }
 
@@ -94,14 +91,15 @@
 }
 
 .client-detail-page .kv-label {
-  font-size: 11.5px;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
   letter-spacing: 0.02em;
   color: var(--text-tertiary);
 }
 
 .client-detail-page .kv-value {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-base);
   color: var(--dc-value);
   text-align: right;
   overflow-wrap: anywhere;

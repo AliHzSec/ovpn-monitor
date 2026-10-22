@@ -8,7 +8,7 @@
 .ovp {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--grid-gap);
 }
 
 /* — live clock — */
@@ -17,19 +17,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
   padding-bottom: 2px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 .ovp-live-dot {
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 22%, transparent);
   flex: none;
 }
 
@@ -38,7 +39,7 @@
 .ovp-vitals {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 1100px) {
@@ -47,9 +48,21 @@
   }
 }
 
-@media (max-width: 560px) {
+/* Phones keep two gauges per row (the gauge text scales with its container,
+   see .ovp-gauge's container-type); only very narrow screens stack them. */
+@media (max-width: 340px) {
   .ovp-vitals {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .ovp-gauge-body {
+    padding: 12px 8px 14px;
+  }
+
+  .ovp-gauge-detail {
+    font-size: var(--fs-xs);
   }
 }
 
@@ -57,14 +70,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 14px 10px 16px;
+  gap: 14px;
+  padding: var(--card-pad) 12px;
 }
 
 .ovp-gauge {
   position: relative;
   width: 100%;
-  max-width: 196px;
+  max-width: 230px;
   aspect-ratio: 1;
   container-type: inline-size;
 }
@@ -101,7 +114,7 @@
 
 .ovp-gauge-num {
   font-family: var(--font-mono);
-  font-size: min(32px, 19cqw);
+  font-size: min(44px, 20cqw);
   line-height: 1;
   letter-spacing: -0.03em;
   transition: color 400ms ease;
@@ -109,12 +122,13 @@
 
 .ovp-gauge-unit {
   font-family: var(--font-mono);
-  font-size: min(13px, 8cqw);
+  font-size: min(17px, 9cqw);
   color: var(--dc-faint);
 }
 
 .ovp-gauge-status {
-  font-size: max(10px, min(11px, 7cqw));
+  font-size: max(11px, min(13px, 7.5cqw));
+  font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   opacity: 0.85;
@@ -123,7 +137,7 @@
 
 .ovp-gauge-detail {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   text-align: center;
   white-space: nowrap;
@@ -134,7 +148,7 @@
 .ovp-grid2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--grid-gap);
   align-items: stretch;
 }
 
@@ -147,7 +161,7 @@
 /* — clients — */
 
 .ovp-clients-body {
-  padding: 20px 18px 18px;
+  padding: calc(var(--card-pad) * 1.15) var(--card-pad) var(--card-pad);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -169,20 +183,20 @@
 
 .ovp-clients-num {
   font-family: var(--font-mono);
-  font-size: 64px;
+  font-size: var(--fs-display-lg);
   line-height: 0.85;
   letter-spacing: -0.04em;
   color: var(--text);
 }
 
 .ovp-clients-word {
-  font-size: 13.5px;
+  font-size: var(--fs-base);
   color: var(--text-secondary);
 }
 
 .ovp-clients-pct {
   font-family: var(--font-mono);
-  font-size: 21px;
+  font-size: var(--fs-xl);
   color: var(--dc-faint);
   letter-spacing: -0.02em;
   padding-bottom: 2px;
@@ -191,12 +205,12 @@
 .ovp-clients-bar-wrap {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
 .ovp-clients-bar {
   position: relative;
-  height: 7px;
+  height: 8px;
   background: var(--dc-line);
   border-radius: 4px;
 }
@@ -216,14 +230,14 @@
   justify-content: space-between;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   color: var(--dc-faint);
 }
 
 /* — traffic — */
 
 .ovp-traffic-body {
-  padding: 16px 18px 16px;
+  padding: var(--card-pad);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -244,7 +258,7 @@
 
 .ovp-traffic-num {
   font-family: var(--font-mono);
-  font-size: 34px;
+  font-size: var(--fs-display);
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--text);
@@ -252,7 +266,7 @@
 
 .ovp-traffic-unit {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--dc-faint);
 }
 
@@ -278,18 +292,17 @@
 }
 
 .ovp-traffic-cell-head .dc-klabel {
-  font-size: 10.5px;
   letter-spacing: 0.07em;
 }
 
 .ovp-traffic-val {
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   color: var(--dc-value);
 }
 
 .ovp-traffic-val-unit {
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--dc-faint);
 }
 
@@ -298,7 +311,7 @@
 .ovp-speed-vals {
   display: flex;
   gap: 14px;
-  padding: 14px 16px 8px;
+  padding: var(--card-pad) var(--card-pad) 8px;
 }
 
 .ovp-speed-cell {
@@ -306,7 +319,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .ovp-speed-cell-head {
@@ -316,14 +329,14 @@
 }
 
 .ovp-speed-name {
-  font-size: 11px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
   color: var(--text-secondary);
 }
 
 .ovp-speed-num {
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   letter-spacing: -0.02em;
   color: var(--text);
   white-space: nowrap;
@@ -331,18 +344,18 @@
 
 .ovp-chart {
   display: flex;
-  gap: 8px;
-  padding: 20px 16px 16px;
+  gap: 10px;
+  padding: 20px var(--card-pad) var(--card-pad);
   margin-top: auto;
 }
 
 .ovp-chart-y {
   position: relative;
-  height: 86px;
-  width: 46px;
-  flex: 0 0 46px;
+  height: clamp(90px, 70px + 3vw, 130px);
+  width: 62px;
+  flex: 0 0 62px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   color: var(--dc-ghost);
 }
 
@@ -358,7 +371,7 @@
   flex: 1;
   min-width: 0;
   position: relative;
-  height: 86px;
+  height: clamp(90px, 70px + 3vw, 130px);
   border-left: 1px solid var(--dc-axis);
   border-bottom: 1px solid var(--dc-axis);
 }
@@ -382,7 +395,7 @@
 /* — connection stats — */
 
 .ovp-socks-body {
-  padding: 18px 18px 18px;
+  padding: var(--card-pad);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -397,14 +410,14 @@
 
 .ovp-socks-num {
   font-family: var(--font-mono);
-  font-size: 38px;
+  font-size: var(--fs-display);
   line-height: 0.9;
   letter-spacing: -0.03em;
   color: var(--text);
 }
 
 .ovp-socks-word {
-  font-size: 12.5px;
+  font-size: var(--fs-base);
   color: var(--text-secondary);
 }
 
@@ -438,20 +451,20 @@
 }
 
 .ovp-socks-dot {
-  width: 7px;
-  height: 7px;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   border-radius: 50%;
 }
 
 .ovp-socks-name {
-  font-size: 12px;
+  font-size: var(--fs-base);
   color: var(--text-secondary);
   letter-spacing: 0.04em;
 }
 
 .ovp-socks-count {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--dc-value);
 }
 
@@ -460,29 +473,30 @@
 .ovp-svc-head {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 16px 11px;
+  gap: 10px;
+  padding: calc(var(--card-pad) * 0.7) var(--card-pad);
   border-bottom: 1px solid var(--dc-line);
   flex-wrap: wrap;
 }
 
 .ovp-svc-dot {
-  width: 6px;
-  height: 6px;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   border-radius: 50%;
   flex: none;
 }
 
 .ovp-svc-state {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 
 .ovp-svc-body {
-  padding: 16px 16px 16px;
+  padding: var(--card-pad);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   flex: 1;
 }
 
@@ -494,7 +508,7 @@
 
 .ovp-svc-uptime-val {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--fs-lg);
   color: var(--dc-value);
 }
 
@@ -506,10 +520,11 @@
 
 .ovp-svc-btn {
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   border: 1px solid var(--dc-btn-border);
-  border-radius: 6px;
-  padding: 8px 0;
+  border-radius: var(--radius-ctl);
+  padding: 10px 0;
   cursor: pointer;
   user-select: none;
   transition:
@@ -556,7 +571,7 @@
 /* — system info — */
 
 .ovp-info-body {
-  padding: 4px 16px 8px;
+  padding: 4px var(--card-pad) 8px;
   display: flex;
   flex-direction: column;
 }
@@ -565,12 +580,16 @@
   display: flex;
   align-items: baseline;
   gap: 14px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--dc-hairline);
 }
 
+.ovp-info-row:last-child {
+  border-bottom: none;
+}
+
 .ovp-info-k {
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   color: var(--text-tertiary);
   letter-spacing: 0.02em;
 }
@@ -578,7 +597,7 @@
 .ovp-info-v {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-base);
   color: var(--dc-value);
   text-align: right;
   overflow-wrap: anywhere;
@@ -587,10 +606,10 @@
 /* — ip addresses — */
 
 .ovp-ip-body {
-  padding: 14px 16px 16px;
+  padding: var(--card-pad);
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 14px;
 }
 
 .ovp-ip-block {
@@ -602,12 +621,12 @@
 
 .ovp-ip-val {
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: var(--fs-md);
   color: var(--dc-value);
 }
 
 .ovp-ip-val-v6 {
-  font-size: 13px;
+  font-size: var(--fs-base);
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
@@ -622,7 +641,7 @@
 .ovp-skel {
   background: var(--bg-card);
   border: 1px solid var(--dc-line);
-  border-radius: 9px;
+  border-radius: var(--card-radius);
   animation: ovpPulse 1.6s ease-in-out infinite;
 }
 

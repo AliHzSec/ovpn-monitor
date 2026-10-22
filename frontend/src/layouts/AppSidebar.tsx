@@ -17,7 +17,7 @@ import { useTheme } from '@/hooks/useTheme';
 import './AppSidebar.css';
 
 const RAIL_WIDTH = 72;
-const SIDER_WIDTH = 200;
+const SIDER_WIDTH = 232;
 const SIDEBAR_PINNED_KEY = 'sidebar-pinned';
 const LOGOUT_PATH = '/panel/logout';
 

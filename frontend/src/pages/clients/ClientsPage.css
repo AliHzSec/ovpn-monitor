@@ -1,18 +1,28 @@
 /* ClientsPage.css — Clients page in the dc design language (see
-   styles/dc.css for the shared card/table skin and primitives). Colors come
-   from the body.light/body.dark custom properties in styles/tokens.css, so
-   the page flips with the theme. */
+   styles/dc.css for the shared card/table skin, the .dc-status pill and the
+   .dc-tag protocol chips). Colors come from the body.light/body.dark custom
+   properties in styles/tokens.css, sizes from its fluid --fs-* scale. */
 
 .clients-stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 768px) {
   .clients-stats-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* "Traffic · Today" — the period the card's numbers cover. */
+.clients-stat-period {
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--color-primary);
+  letter-spacing: 0.06em;
 }
 
 .clients-stat-rows {
@@ -25,9 +35,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--dc-hairline);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 
 .clients-stat-row:last-child {
@@ -37,20 +47,26 @@
 .clients-stat-row-label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   color: var(--text-secondary);
 }
 
 .clients-dot {
-  width: 7px;
-  height: 7px;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   flex: none;
   border-radius: 50%;
+  box-sizing: border-box;
+}
+
+/* Offline marker matches the table's hollow offline dot. */
+.clients-dot.is-hollow {
+  border: 2px solid var(--dc-dot-off);
 }
 
 .clients-stat-row-value {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--dc-value);
 }
 
@@ -61,8 +77,8 @@
 
 /* Online ratio bar — the same slim bar the overview's Clients card uses. */
 .clients-ratio-bar {
-  height: 7px;
-  margin-top: 4px;
+  height: 8px;
+  margin-top: 2px;
   overflow: hidden;
   border-radius: 4px;
   background: var(--dc-line);
@@ -75,26 +91,50 @@
   transition: width 600ms ease;
 }
 
-.clients-ratio-bar-labels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--dc-faint);
-}
-
 /* Filter bar: segmented tabs left, search right. */
 .clients-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+}
+
+/* On narrow screens the five tabs may outgrow the row; let them scroll
+   sideways inside their own strip rather than wrapping or squashing. */
+.clients-filter-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.clients-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.clients-seg-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Live online count inside the Online tab. */
+.clients-seg-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-success) 18%, transparent);
+  color: var(--color-success);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .clients-search {
-  max-width: 320px;
+  width: 340px;
+  max-width: 100%;
 }
 
 .clients-search-icon {
@@ -104,57 +144,122 @@
 @media (max-width: 768px) {
   .clients-search {
     width: 100%;
-    max-width: none;
   }
 }
 
 /* Table sits flush inside a dc card; the dc skin (dc.css) owns the header
-   micro-type, hairline rows and hover. */
+   micro-type, zebra rows and hover. */
 .clients-table-card {
-  padding: 6px 4px 8px;
+  overflow: hidden;
 }
 
 .clients-skeleton {
-  padding: 12px;
+  padding: var(--card-pad);
 }
 
-/* Subtle fade while a background refetch is in flight — the previous rows
-   stay visible (React Query keepPreviousData), only dimmed slightly. */
+/* Fade while a filter switch is still showing the previous tab's rows (React
+   Query keepPreviousData), so the change is acknowledged immediately. */
 .clients-table-fade {
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
 }
 
 .clients-table-fade.is-fetching {
-  opacity: 0.6;
+  opacity: 0.55;
+}
+
+/* ── rows ── */
+
+.clients-table-card .ant-table-tbody > tr.clients-row {
+  cursor: pointer;
+}
+
+/* Online rows carry a green accent bar on their leading edge, so the
+   connected group reads as a block even before the status column. */
+.clients-table-card .ant-table-tbody > tr.clients-row > td:first-child {
+  box-shadow: inset 3px 0 0 transparent;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.clients-table-card .ant-table-tbody > tr.clients-row.is-online > td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-success);
+}
+
+.clients-table-card .ant-table-tbody > tr.clients-row:hover > td:first-child,
+.clients-table-card .ant-table-tbody > tr.clients-row:focus-visible > td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+/* Divider between the online block and the offline block. */
+.clients-table-card .ant-table-tbody > tr.clients-row.is-group-start > td {
+  border-top: 2px solid var(--dc-line);
+}
+
+.clients-table-card .ant-table-tbody > tr.clients-row:focus-visible {
+  outline: none;
+}
+
+.clients-table-card .ant-table-tbody > tr.clients-row:focus-visible > td {
+  background: var(--row-hover);
+}
+
+/* Offline names step back one shade so online clients lead the eye. */
+.clients-row.is-offline .clients-name-text {
+  color: var(--text-secondary);
 }
 
 .clients-cell-name {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   min-width: 0;
 }
 
-.clients-status-dot {
-  width: 6px;
-  height: 6px;
+/* Initial avatar: green-tinted while online, neutral when offline. */
+.clients-avatar {
+  width: clamp(30px, 27px + 0.4vw, 36px);
+  height: clamp(30px, 27px + 0.4vw, 36px);
   flex: none;
-  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border: 1px solid var(--chip-off-border);
+  background: var(--chip-off-bg);
+  color: var(--chip-off-text);
 }
 
-.clients-status-dot.is-online {
-  background: var(--color-success);
+.clients-avatar.is-online {
+  border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+  color: var(--color-success);
 }
 
-.clients-status-dot.is-offline {
-  background: var(--dc-dot-off);
+.clients-name-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .clients-name-text {
   overflow: hidden;
-  font-weight: 500;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.clients-name-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .clients-status-cell {
@@ -164,57 +269,104 @@
   white-space: nowrap;
 }
 
-@media (max-width: 768px) {
-  /* Too many columns for a phone: keep the table readable with a horizontal
-     scroll instead of crushing the cells. */
-  .clients-table-card {
-    overflow-x: auto;
-  }
-
-  .clients-table-card .ant-table {
-    min-width: 560px;
-  }
+.clients-total {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .clients-total-text {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.clients-total-text.is-zero {
+  color: var(--dc-faint);
+  font-weight: 400;
+}
+
+.clients-time {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.clients-time-rel {
+  font-size: var(--fs-sm);
   color: var(--dc-value);
 }
 
-.clients-rel-time {
-  font-size: 12px;
-  color: var(--text-secondary);
+.clients-time-kind {
+  font-size: var(--fs-xs);
+  color: var(--dc-faint);
+}
+
+.clients-row.is-online .clients-time-kind {
+  color: color-mix(in srgb, var(--color-success) 75%, var(--dc-faint));
 }
 
 .clients-chevron {
-  font-size: 11px;
+  font-size: var(--icon-sm);
   color: var(--dc-dead);
-  transition: color 0.2s ease;
-}
-
-.clients-table-card .ant-table-tbody > tr.clients-row {
-  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .clients-table-card .ant-table-tbody > tr.clients-row:hover .clients-chevron {
   color: var(--dc-blue);
+  transform: translateX(2px);
 }
+
+/* ── phone layout ── */
+
+@media (max-width: 768px) {
+  .clients-table-card .ant-table-tbody > tr > td,
+  .clients-table-card .ant-table-thead > tr > th {
+    padding-inline: 10px;
+  }
+
+  .clients-table-card .ant-table-tbody > tr > td.clients-col-expand,
+  .clients-table-card .ant-table-thead > tr > th.clients-col-expand {
+    padding-inline: 0 10px;
+  }
+
+  .clients-total {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+}
+
+.clients-time.is-inline {
+  display: block;
+  font-size: var(--fs-xs);
+}
+
+.clients-time.is-inline .clients-time-rel {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+/* ── empty / footer ── */
 
 .clients-empty {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .clients-empty-title {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 500;
   color: var(--text);
 }
 
 .clients-empty-sub {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--text-tertiary);
 }
 
@@ -224,6 +376,6 @@
   justify-content: space-between;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--dc-faint);
 }

@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 20px;
+  padding: 16px var(--content-pad);
   border-bottom: 1px solid var(--dc-line);
 }
 
@@ -25,15 +25,15 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 13.5px;
+  font-size: var(--fs-md);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text);
 }
 
 .portal-logo-dot {
-  width: 7px;
-  height: 7px;
+  width: var(--dot-md);
+  height: var(--dot-md);
   border-radius: 50%;
   background: var(--color-success);
   flex: none;
@@ -45,14 +45,14 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 .portal-live-dot {
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--color-success);
   flex: none;
@@ -73,12 +73,12 @@
 
 .portal-main {
   width: 100%;
-  max-width: 880px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 28px 20px 32px;
+  padding: clamp(20px, 14px + 1.6vw, 40px) var(--content-pad) 32px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--grid-gap);
 }
 
 /* ── HERO ── */
@@ -93,9 +93,9 @@
 }
 
 .portal-hero-avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,12 +103,12 @@
   border: 1px solid var(--dc-line);
   color: var(--dc-value);
   font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 500;
+  font-size: var(--fs-xl);
+  font-weight: 600;
 }
 
 .portal-hero-name {
-  font-size: 15px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text);
@@ -116,7 +116,7 @@
 }
 
 .portal-hero-ip {
-  font-size: 12.5px;
+  font-size: var(--fs-base);
 }
 
 .portal-hero-badge-row {
@@ -126,7 +126,7 @@
 
 .portal-hero-time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--dc-faint);
 }
 
@@ -141,8 +141,8 @@
 
 .portal-stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
 }
 
 @media (max-width: 600px) {
@@ -154,7 +154,7 @@
 .portal-stat-card {
   background: var(--bg-card);
   border: 1px solid var(--dc-line);
-  border-radius: 9px;
+  border-radius: var(--card-radius);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -163,19 +163,19 @@
 .portal-stat-card-title {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 16px 11px;
+  gap: 10px;
+  padding: calc(var(--card-pad) * 0.7) var(--card-pad);
   border-bottom: 1px solid var(--dc-line);
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-tertiary);
 }
 
 .portal-title-dot {
-  width: 6px;
-  height: 6px;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   border-radius: 50%;
   flex: none;
 }
@@ -183,7 +183,7 @@
 .portal-stat-rows {
   display: flex;
   flex-direction: column;
-  padding: 6px 16px 10px;
+  padding: 4px var(--card-pad) 8px;
 }
 
 .portal-stat-row {
@@ -191,7 +191,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 14px;
-  padding: 9px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--dc-hairline);
 }
 
@@ -202,22 +202,22 @@
 .portal-stat-row-label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
+  gap: 9px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.02em;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .portal-dot {
-  width: 7px;
-  height: 7px;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   border-radius: 50%;
   flex: none;
 }
 
 .portal-stat-row-value {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-base);
   color: var(--dc-value);
 }
 
@@ -234,16 +234,19 @@
 .portal-filter-group {
   display: flex;
   justify-content: center;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* ── FOOTER ── */
 
 .portal-footer {
   margin-top: auto;
-  padding: 14px 20px;
+  padding: 16px var(--content-pad);
   border-top: 1px solid var(--dc-line);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--dc-faint);
   text-align: center;
 }

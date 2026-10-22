@@ -16,35 +16,54 @@
     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
     --font-brand: "IBM Plex Mono", ui-monospace, monospace;
 
-    /* Scale. Body copy floors at 14px; uppercase kickers / chart footers /
-       strip sub-labels follow 3x-ui's hierarchy and run 10–12px. */
-    --fs-caption: 12px;
-    /* captions/labels */
-    --fs-body: 14px;
-    /* body-copy floor */
-    --fs-sm: 13px;
-    /* compact controls (buttons, pills) — still >= caption floor */
-    --fs-md: 15px;
-    --fs-heading: 15px;
-    /* card titles */
-    --fs-lg: 17px;
-    /* prominent values inside rows */
-    --fs-stat: 20px;
-    /* secondary stat values */
-    --fs-title: 22px;
-    /* page/entity titles */
-    --fs-hero: 30px;
-    /* the big headline numbers (28-34px band) */
-    --fs-hero-lg: 34px;
-    --fs-label: 12px;
-    /* uppercase kickers / section labels */
+    /* Fluid type scale. Every step interpolates linearly between a phone
+       viewport (390px → the first value) and a large desktop (1600px → the
+       last value), so text grows with the screen instead of staying fixed at
+       the mock's 10–12px. Nothing in the app may set a raw px font-size;
+       pick the nearest step here instead.
+
+         micro    uppercase kickers, card heads, table headers   11.5 → 12.5
+         xs       captions, footers, chart ticks, units          12   → 13.5
+         sm       secondary values, row labels, badges           13   → 14.5
+         base     body copy, table cells, nav, inputs            14   → 15.5
+         md       emphasized values, entity names                15   → 17
+         lg       readouts inside cards                          16.5 → 19
+         xl       page titles                                    20   → 24
+         display  headline numbers                               26–46 → 34–68 */
+    --fs-micro: clamp(11.5px, 11.18px + 0.0826vw, 12.5px);
+    --fs-xs: clamp(12px, 11.52px + 0.124vw, 13.5px);
+    --fs-sm: clamp(13px, 12.52px + 0.124vw, 14.5px);
+    --fs-base: clamp(14px, 13.52px + 0.124vw, 15.5px);
+    --fs-md: clamp(15px, 14.36px + 0.165vw, 17px);
+    --fs-lg: clamp(16.5px, 15.69px + 0.207vw, 19px);
+    --fs-xl: clamp(20px, 18.71px + 0.331vw, 24px);
+    --fs-display-sm: clamp(26px, 23.42px + 0.661vw, 34px);
+    --fs-display: clamp(30px, 26.78px + 0.826vw, 40px);
+    --fs-display-lg: clamp(46px, 38.91px + 1.818vw, 68px);
+
+    /* Legacy names, kept as aliases onto the scale above. */
+    --fs-caption: var(--fs-xs);
+    --fs-body: var(--fs-base);
+    --fs-heading: var(--fs-md);
+    --fs-label: var(--fs-micro);
+    --fs-stat: var(--fs-xl);
+    --fs-title: var(--fs-xl);
+    --fs-hero: var(--fs-display-sm);
+    --fs-hero-lg: var(--fs-display);
 
     --lh-body: 1.5;
     --lh-tight: 1.25;
-    --ls-label: 0.06em;
+    /* Uppercase micro labels need tracking; 0.08em reads cleanly at 12px. */
+    --ls-label: 0.08em;
+
+    /* Icon / status-marker sizes, scaled alongside the type. */
+    --icon-sm: clamp(13px, 12.5px + 0.12vw, 15px);
+    --icon-md: clamp(16px, 15.4px + 0.15vw, 18px);
+    --dot-sm: 8px;
+    --dot-md: 9px;
 
     /* ── SHAPE / MOTION ────────────────────────────────────────────────── */
-    --card-radius: 12px;
+    --card-radius: 10px;
     --radius-ctl: 8px;
     --radius-pill: 999px;
 
@@ -53,7 +72,15 @@
     /* ── LAYOUT ────────────────────────────────────────────────────────── */
     --sidebar-width: 220px;
     --topbar-h: 56px;
-    --content-pad: 24px;
+    /* Page gutter: 14px on phones → 32px on large desktops. */
+    --content-pad: clamp(14px, 6.6px + 1.9vw, 32px);
+    /* Content stops growing past this so ultra-wide screens don't stretch
+       cards into thin strips. */
+    --content-max: 1680px;
+    /* Gap between cards / sections. */
+    --grid-gap: clamp(12px, 9.4px + 0.66vw, 20px);
+    /* Inner padding of card bodies and heads. */
+    --card-pad: clamp(14px, 12.7px + 0.33vw, 20px);
 
     /* ── SPACING ───────────────────────────────────────────────────────── */
     --sp-1: 4px;
@@ -88,23 +115,23 @@ body.dark {
     --glass-blur: blur(12px);
 
     /* Design-file colors without an antd counterpart. */
-    --dc-line: #1a1e22;
+    --dc-line: #1f2429;
     /* card borders, header separators */
-    --dc-hairline: #16191d;
+    --dc-hairline: #1a1f24;
     /* inner row separators */
-    --dc-hover: #131619;
+    --dc-hover: #171c21;
     /* nav hover surface */
-    --dc-selected: #16191d;
+    --dc-selected: #1b2026;
     /* nav active surface */
     --dc-track: #1c2126;
     /* gauge / progress track */
-    --dc-faint: #57606a;
+    --dc-faint: #7a838d;
     /* units, secondary numerals */
-    --dc-ghost: #4b535b;
+    --dc-ghost: #69727c;
     /* micro labels, axis ticks */
-    --dc-dead: #3a4148;
+    --dc-dead: #4a525b;
     /* decorative separators */
-    --dc-dot-off: #2f353b;
+    --dc-dot-off: #4a525b;
     /* inactive nav dot */
     --dc-blue: #7aa2f7;
     /* upload / TCP accent */
@@ -130,6 +157,14 @@ body.dark {
     --dc-dash-recv: #4d5661;
     /* received swatch in the traffic card */
 
+    /* Data rows (clients table, kv lists): zebra stripe, hover, and the
+       neutral "offline" chip. */
+    --row-alt: #151a1f;
+    --row-hover: #1c232b;
+    --chip-off-bg: #1a1f25;
+    --chip-off-border: #2c333b;
+    --chip-off-text: #8d96a0;
+
     /* Semantic bases (antd v6 no longer exposes its tokens as --ovpn-* vars
        off-component, so the panel's semantic colors are literal here). */
     --color-primary: #7aa2f7;
@@ -139,10 +174,10 @@ body.dark {
     --color-error: #f85149;
     --color-warning: #d29922;
     --text: #e6e9ec;
-    --text-secondary: #8b949e;
-    --text-tertiary: #6e7681;
-    --border: #1a1e22;
-    --border-secondary: #16191d;
+    --text-secondary: #9da5ae;
+    --text-tertiary: #838c96;
+    --border: #1f2429;
+    --border-secondary: #1a1f24;
 }
 
 body.light {
@@ -167,10 +202,10 @@ body.light {
     --dc-hover: rgba(0, 0, 0, 0.04);
     --dc-selected: rgba(0, 0, 0, 0.06);
     --dc-track: rgba(0, 0, 0, 0.08);
-    --dc-faint: #8a8f98;
-    --dc-ghost: #9aa0a8;
+    --dc-faint: #6f757e;
+    --dc-ghost: #7d838c;
     --dc-dead: #c0c4ca;
-    --dc-dot-off: #d4d8dd;
+    --dc-dot-off: #b4b9c1;
     --dc-blue: var(--color-primary);
     --dc-purple: #722ed1;
     --dc-value: rgba(0, 0, 0, 0.78);
@@ -186,12 +221,18 @@ body.light {
     --dc-start-hover-bg: rgba(35, 120, 4, 0.1);
     --dc-dash-recv: #b7bcc3;
 
+    --row-alt: #f6f7f9;
+    --row-hover: #eceff4;
+    --chip-off-bg: #f0f1f4;
+    --chip-off-border: #d5d8de;
+    --chip-off-text: #5f6670;
+
     /* Semantic bases (antd v6 no longer exposes its tokens as --ovpn-* vars
        off-component, so the panel's semantic colors are literal here). */
     --color-primary: #1677ff;
     --color-primary-hover: #4096ff;
     --color-primary-active: #0958d9;
-    --color-success: #52c41a;
+    --color-success: #2f9e44;
     --color-error: #cf1322;
     --color-warning: #faad14;
     --text: rgba(0, 0, 0, 0.88);
@@ -259,7 +300,7 @@ html {
 
 body {
     font-family: var(--font-sans);
-    font-size: var(--fs-md);
+    font-size: var(--fs-base);
     line-height: var(--lh-body);
     background: var(--bg-page);
     color: var(--text);

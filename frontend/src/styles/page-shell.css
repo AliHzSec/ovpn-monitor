@@ -16,14 +16,17 @@
 }
 
 .panel-shell .content-area {
-  padding: 24px;
+  padding: var(--content-pad);
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  min-width: 0;
 }
 
 @media (max-width: 768px) {
   .panel-shell .content-area {
-    padding: 12px;
     /* room for the floating drawer handle (see layouts/AppSidebar.css) */
-    padding-top: 64px;
+    padding-top: 68px;
   }
 }
 
@@ -38,8 +41,8 @@
 .page-grid {
   display: grid;
   /* 3x-ui's gap rhythm between bars/cards/sections (IndexPage.css --ov-gap). */
-  gap: var(--sp-3, 12px);
-  grid-template-columns: 1fr;
+  gap: var(--grid-gap);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .page-header {
@@ -48,13 +51,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3, 12px);
-  margin-bottom: var(--sp-4, 16px);
+  margin-bottom: var(--grid-gap);
 }
 
 .page-title {
-  font-size: 15px;
+  font-size: var(--fs-xl);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--text);
   line-height: var(--lh-tight, 1.25);
   margin: 0;

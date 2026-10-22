@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Avatar, Badge, Breadcrumb, Button, Skeleton } from 'antd';
+import { Avatar, Breadcrumb, Button, Skeleton } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
 import { useClient } from '@/api/queries/useClient';
@@ -75,16 +75,23 @@ export function ClientDetailPage() {
           <Skeleton active avatar paragraph={{ rows: 1 }} />
         ) : (
           <div className="client-head">
-            <Avatar shape="circle" size={50} className="client-avatar">
+            <Avatar
+              shape="square"
+              size={56}
+              className={`client-avatar${online ? ' is-online' : ''}`}
+            >
               {(name.charAt(0) || '?').toUpperCase()}
             </Avatar>
             <div className="client-head-main">
               <div className="client-name">{client?.common_name || name}</div>
               <div className="badge-row">
-                <Badge
-                  status={online ? 'success' : 'default'}
-                  text={client ? (online ? 'Online' : 'Offline') : '—'}
-                />
+                {client ? (
+                  <span className={`dc-status ${online ? 'is-online' : 'is-offline'}`}>
+                    {online ? 'Online' : 'Offline'}
+                  </span>
+                ) : (
+                  '—'
+                )}
                 {/* Connection-type badges: how the client is connected right now
                     (can be both at once). Hidden while offline. */}
                 {online && client?.online_openvpn ? (

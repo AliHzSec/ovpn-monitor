@@ -2,15 +2,17 @@
    dc.css — the panel's shared design language, extracted from the designer's
    mock (VPN Monitor.dc.html) and the rewritten overview page. Two parts:
 
-     1. Primitives (.dc-card, .dc-card-head, .dc-klabel, …) — plain-div card
-        chrome every page reuses instead of duplicating.
+     1. Primitives (.dc-card, .dc-card-head, .dc-klabel, .dc-tag,
+        .dc-status, …) — plain-div card chrome every page reuses instead of
+        duplicating.
      2. An antd skin — overrides that bring the antd components the pages use
         (Table, Segmented, Input, Button, Tag, Modal, Empty, …) onto the same
         flat surfaces, hairline borders and micro-type headers.
 
    All colors come from the dc/semantic custom properties in tokens.css, so
-   everything here flips with body.dark/body.light. Loaded by all three
-   entries right after page-cards.css.
+   everything here flips with body.dark/body.light; all font sizes come from
+   the fluid --fs-* scale there. Loaded by all three entries right after
+   page-cards.css.
    ========================================================================== */
 
 /* ── 1. PRIMITIVES ───────────────────────────────────────────────────────── */
@@ -18,7 +20,7 @@
 .dc-card {
   background: var(--bg-card);
   border: 1px solid var(--dc-line);
-  border-radius: 9px;
+  border-radius: var(--card-radius);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -26,27 +28,28 @@
 
 .dc-card-head,
 .dc-card-head-text {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
   color: var(--text-tertiary);
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .dc-card-head {
-  padding: 12px 16px 11px;
+  padding: calc(var(--card-pad) * 0.7) var(--card-pad);
   border-bottom: 1px solid var(--dc-line);
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
-/* Micro label (10px uppercase, ghost color) — field/group labels inside cards. */
+/* Micro label (uppercase, ghost color) — field/group labels inside cards. */
 .dc-klabel {
-  font-size: 10px;
-  letter-spacing: 0.09em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--ls-label);
   color: var(--dc-ghost);
   text-transform: uppercase;
+  font-weight: 500;
 }
 
 /* Numeric values are always IBM Plex Mono. */
@@ -54,10 +57,11 @@
   font-family: var(--font-mono);
 }
 
-/* 10×2 legend dash (upload/download, sent/received). */
+/* 12×3 legend dash (upload/download, sent/received). */
 .dc-dash {
-  width: 10px;
-  height: 2px;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
   flex: 0 0 auto;
 }
 
@@ -68,10 +72,10 @@
   flex: none;
 }
 
-/* Slim progress bar (clients ratio, portal): 7px, 4px radius, hairline track. */
+/* Slim progress bar (clients ratio, portal): 8px, hairline track. */
 .dc-bar {
   position: relative;
-  height: 7px;
+  height: 8px;
   background: var(--dc-line);
   border-radius: 4px;
   overflow: hidden;
@@ -86,16 +90,21 @@
   transition: width 600ms ease;
 }
 
-/* Small protocol tag (OVPN/WG): bordered ghost chip in the accent color. */
+/* Protocol tag (OVPN/WG): a filled, tinted chip in the protocol's accent so
+   it reads as a label at a glance rather than as a faint outline. */
 .dc-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.06em;
-  padding: 3px 6px;
-  border-radius: 4px;
-  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  letter-spacing: 0.05em;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  white-space: nowrap;
 }
 
 .dc-tag-ovpn {
@@ -106,16 +115,83 @@
   color: var(--dc-purple);
 }
 
+/* Online / Offline status pill. Online is a green chip with a glowing dot;
+   Offline is a neutral grey chip with a hollow dot, so the two states differ
+   in color, fill AND shape — distinguishable without reading the word. */
+.dc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.dc-status::before {
+  content: '';
+  width: var(--dot-sm);
+  height: var(--dot-sm);
+  border-radius: 50%;
+  flex: none;
+  box-sizing: border-box;
+}
+
+.dc-status.is-online {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 13%, transparent);
+  border-color: color-mix(in srgb, var(--color-success) 38%, transparent);
+}
+
+.dc-status.is-online::before {
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 22%, transparent);
+  animation: dcPulse 2.4s ease-in-out infinite;
+}
+
+.dc-status.is-offline {
+  color: var(--chip-off-text);
+  background: var(--chip-off-bg);
+  border-color: var(--chip-off-border);
+}
+
+.dc-status.is-offline::before {
+  border: 2px solid var(--dc-dot-off);
+}
+
+@keyframes dcPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 28%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-success) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-status.is-online::before {
+    animation: none;
+  }
+}
+
 /* ── 2. ANTD SKIN ────────────────────────────────────────────────────────── */
 
 /* — Buttons: the design has no filled buttons; every action is a bordered
      ghost (service Restart/Stop). Primary keeps the blue accent as a tint. — */
 
+body .ant-btn {
+  font-size: var(--fs-sm);
+}
+
 body .ant-btn-default {
   background: transparent;
   border-color: var(--dc-btn-border);
   color: var(--dc-value);
-  border-radius: 6px;
+  border-radius: var(--radius-ctl);
   box-shadow: none;
 }
 
@@ -126,17 +202,17 @@ body .ant-btn-default:not(:disabled):hover {
 }
 
 body .ant-btn-primary {
-  background: color-mix(in srgb, var(--dc-blue) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--dc-blue) 35%, transparent);
+  background: color-mix(in srgb, var(--dc-blue) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dc-blue) 40%, transparent);
   color: var(--dc-blue);
-  border-radius: 6px;
+  border-radius: var(--radius-ctl);
   box-shadow: none;
   text-shadow: none;
 }
 
 body .ant-btn-primary:not(:disabled):hover {
-  background: color-mix(in srgb, var(--dc-blue) 16%, transparent);
-  border-color: color-mix(in srgb, var(--dc-blue) 50%, transparent);
+  background: color-mix(in srgb, var(--dc-blue) 18%, transparent);
+  border-color: color-mix(in srgb, var(--dc-blue) 55%, transparent);
   color: var(--dc-blue);
 }
 
@@ -156,8 +232,9 @@ body .ant-input-number,
 body .ant-select .ant-select-selector {
   background: var(--bg-page);
   border-color: var(--dc-btn-border);
-  border-radius: 6px;
+  border-radius: var(--radius-ctl);
   color: var(--text);
+  font-size: var(--fs-base);
   box-shadow: none;
 }
 
@@ -180,49 +257,78 @@ body .ant-input:focus,
 body .ant-input-affix-wrapper-focused,
 body .ant-select-focused .ant-select-selector {
   border-color: var(--dc-blue) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dc-blue) 18%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dc-blue) 20%, transparent) !important;
 }
 
 body .ant-input-affix-wrapper .anticon {
   color: var(--dc-ghost);
+  font-size: var(--icon-sm);
 }
 
-/* — Segmented (filter tabs) — */
+/* — Segmented (filter tabs) —
+
+   The previous skin painted the selected item #16191d on a #0b0d0f track —
+   about 1.1:1, so the active filter was practically invisible. The selected
+   item (and the thumb antd slides between items while animating) now carries
+   the accent: tinted fill, accent text, accent ring. */
 
 body .ant-segmented {
   background: var(--bg-page);
   border: 1px solid var(--dc-line);
-  border-radius: 6px;
-  padding: 2px;
+  border-radius: var(--radius-ctl);
+  padding: 3px;
   color: var(--text-secondary);
+  font-size: var(--fs-sm);
 }
 
 body .ant-segmented .ant-segmented-item {
-  border-radius: 5px;
+  border-radius: 6px;
   color: var(--text-secondary);
+  font-weight: 500;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
 }
 
-body .ant-segmented .ant-segmented-item-selected {
-  background: var(--dc-selected);
+body .ant-segmented .ant-segmented-item-label {
+  padding-inline: clamp(10px, 8px + 0.4vw, 16px);
+}
+
+body .ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover {
+  background: var(--dc-hover);
   color: var(--text);
-  box-shadow: none;
+}
+
+body .ant-segmented .ant-segmented-item-selected,
+body .ant-segmented .ant-segmented-thumb {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--bg-card));
+  color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  font-weight: 600;
+}
+
+body .ant-segmented .ant-segmented-item:focus-visible,
+body .ant-segmented .ant-segmented-item-input:focus-visible + .ant-segmented-item-label {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 
 /* — Table — */
 
 body .ant-table-wrapper .ant-table {
   background: transparent;
+  font-size: var(--fs-base);
 }
 
 body .ant-table-wrapper .ant-table-thead > tr > th {
-  background: transparent;
+  background: var(--bg-elevated);
   border-bottom: 1px solid var(--dc-line);
   color: var(--text-tertiary);
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-weight: 500;
-  padding: 10px 12px;
+  font-weight: 600;
+  padding: 12px 16px;
 }
 
 body .ant-table-wrapper .ant-table-thead > tr > th::before {
@@ -232,7 +338,15 @@ body .ant-table-wrapper .ant-table-thead > tr > th::before {
 body .ant-table-wrapper .ant-table-tbody > tr > td {
   border-bottom: 1px solid var(--dc-hairline);
   color: var(--text);
-  padding: 10px 12px;
+  padding: clamp(12px, 10px + 0.4vw, 16px) 16px;
+  transition: background-color 0.15s;
+}
+
+/* Zebra striping: alternate data rows get a slightly lifted surface so the
+   eye can track a row across the wide table. `of .ant-table-row` skips
+   antd's hidden measure/placeholder rows. */
+body .ant-table-wrapper .ant-table-tbody > tr:nth-child(even of .ant-table-row) > td {
+  background: var(--row-alt);
 }
 
 body .ant-table-wrapper .ant-table-tbody > tr:last-child > td {
@@ -241,7 +355,7 @@ body .ant-table-wrapper .ant-table-tbody > tr:last-child > td {
 
 body .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td,
 body .ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-row-hover {
-  background: var(--dc-hover);
+  background: var(--row-hover);
 }
 
 body .ant-table-wrapper .ant-table-column-sorter {
@@ -253,6 +367,15 @@ body .ant-table-wrapper .ant-table-column-sorter-down.active {
   color: var(--dc-blue);
 }
 
+/* A sorted column's header reads in the accent too, not just its arrow. */
+body .ant-table-wrapper .ant-table-thead > tr > th.ant-table-column-sort {
+  color: var(--dc-blue);
+}
+
+body .ant-table-wrapper td.ant-table-column-sort {
+  background: transparent;
+}
+
 body .ant-table-wrapper .ant-table-column-title {
   flex: none;
 }
@@ -260,14 +383,14 @@ body .ant-table-wrapper .ant-table-column-title {
 /* — Badge (status text) — */
 
 body .ant-badge .ant-badge-status-text {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
 /* — Breadcrumb — */
 
 body .ant-breadcrumb {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 body .ant-breadcrumb a {
@@ -297,33 +420,38 @@ body .ant-empty .ant-empty-image {
 /* — Alert (settings flash) — */
 
 body .ant-alert {
-  border-radius: 6px;
-  font-size: 12.5px;
+  border-radius: var(--radius-ctl);
+  font-size: var(--fs-sm);
 }
 
 /* — Modal (confirm dialogs) — */
 
 body .ant-modal .ant-modal-content {
   border: 1px solid var(--dc-line);
-  border-radius: 9px;
+  border-radius: var(--card-radius);
   box-shadow: none;
-  padding: 18px;
+  padding: 20px;
 }
 
 body .ant-modal .ant-modal-title {
-  font-size: 13.5px;
+  font-size: var(--fs-md);
 }
 
-body .ant-modal .ant-modal-body {
-  font-size: 12.5px;
+body .ant-modal .ant-modal-body,
+body .ant-modal .ant-modal-confirm-content {
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
+}
+
+body .ant-modal .ant-modal-confirm-title {
+  font-size: var(--fs-md);
 }
 
 /* — Tooltip — */
 
 body .ant-tooltip .ant-tooltip-inner {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   border-radius: 6px;
 }
 
@@ -341,7 +469,7 @@ body .ant-switch.ant-switch-checked {
 
 body .ant-message .ant-message-notice .ant-message-notice-content {
   border: 1px solid var(--dc-line);
-  border-radius: 6px;
+  border-radius: var(--radius-ctl);
   box-shadow: none;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
