@@ -1,23 +1,6 @@
 package db
 
-import (
-	"strconv"
-	"time"
-)
-
-// parseLocalEpoch converts a stored "2006-01-02 15:04:05" timestamp (written in
-// the server's local time) into Unix seconds so the browser can compute relative
-// time without guessing the timezone. Returns 0 for empty/unparseable values.
-func parseLocalEpoch(s string) int64 {
-	if s == "" {
-		return 0
-	}
-	t, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.Local)
-	if err != nil {
-		return 0
-	}
-	return t.Unix()
-}
+import "strconv"
 
 func FormatBytes(bytes int64) string {
 	const (

@@ -27,6 +27,13 @@ import (
 )
 
 func main() {
+	// The panel must behave identically whatever the host's timezone is.
+	// Pinning the process zone to UTC removes the last implicit dependency on
+	// it: any time.Time that is ever formatted without an explicit location is
+	// UTC, never the OS zone. Stored timestamps are Unix seconds regardless
+	// (see the timeutil package).
+	time.Local = time.UTC
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		os.Interrupt,

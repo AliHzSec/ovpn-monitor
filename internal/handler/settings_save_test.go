@@ -215,3 +215,38 @@ func TestGeneralSectionChangesPassword(t *testing.T) {
 		t.Errorf("stored password is not a bcrypt hash of the new value: %v", err)
 	}
 }
+
+// panel_timezone accepts IANA identifiers only, and is exposed to the SPA.
+func TestPanelTimezoneSetting(t *testing.T) {
+	mux, database, _, cookie := newTestPanel(t)
+	post := func(tz string) int {
+		form := url.Values{"panel_timezone": {tz}}
+		req := httptest.NewRequest(http.MethodPost, "/settings/general", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.AddCookie(cookie)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		return rec.Code
+	}
+
+	if got, _ := database.GetSetting(context.Background(), "panel_timezone"); got != "UTC" {
+		t.Fatalf("default panel_timezone = %q, want UTC", got)
+	}
+	if code := post("Not/AZone"); code != http.StatusBadRequest {
+		t.Errorf("invalid zone status = %d, want 400", code)
+	}
+	if got, _ := database.GetSetting(context.Background(), "panel_timezone"); got != "UTC" {
+		t.Errorf("invalid zone was stored: %q", got)
+	}
+	if code := post("Asia/Tehran"); code != http.StatusSeeOther {
+		t.Errorf("valid zone status = %d, want 303", code)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/panel-config", nil)
+	req.AddCookie(cookie)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if body := rec.Body.String(); !strings.Contains(body, `"timezone":"Asia/Tehran"`) {
+		t.Errorf("/api/panel-config = %s", body)
+	}
+}

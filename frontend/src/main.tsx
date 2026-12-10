@@ -9,6 +9,7 @@ import '@/styles/dc.css';
 
 import { queryClient } from '@/queryClient';
 import { router } from '@/routes';
+import { AdminTimeZoneProvider } from '@/time/PanelTimeZone';
 import { AppThemeProvider } from '@/theme';
 
 const root = document.getElementById('app');
@@ -16,7 +17,9 @@ if (root) {
   createRoot(root).render(
     <AppThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <AdminTimeZoneProvider>
+          <RouterProvider router={router} />
+        </AdminTimeZoneProvider>
       </QueryClientProvider>
     </AppThemeProvider>,
   );

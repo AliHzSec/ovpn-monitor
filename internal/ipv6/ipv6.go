@@ -173,7 +173,7 @@ func writeBackup(path string, original []byte) error {
 	if err != nil {
 		return err
 	}
-	bak := path + "." + time.Now().Format("20060102-150405") + ".bak"
+	bak := path + "." + time.Now().UTC().Format("20060102-150405") + ".bak"
 	if err := os.WriteFile(bak, original, info.Mode().Perm()); err != nil {
 		return err
 	}

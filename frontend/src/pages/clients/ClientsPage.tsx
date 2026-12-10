@@ -25,6 +25,7 @@ import PageShell from '@/components/ui/PageShell';
 import StatCard from '@/components/ui/StatCard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Client } from '@/models/types';
+import { useDateTime } from '@/time/PanelTimeZone';
 import { formatBytes, relativeTime, relativeTimeShort } from '@/utils/format';
 
 import './ClientsPage.css';
@@ -77,15 +78,15 @@ function isPeriod(filter: FilterKey): boolean {
 // traffic in the window, or had a session in it (connected_since is the
 // MAX(connected_since) of the window's sessions, empty when there were none).
 function activeInPeriod(c: Client): boolean {
-  return c.online || c.total_traffic > 0 || !!c.connected_since;
+  return c.online || c.total_traffic > 0 || c.connected_since > 0;
 }
 
 // The timestamp "Last Activity" is based on: when an online client
 // connected, or when an offline client was last seen.
 function relevantEpoch(c: Client): number {
   return c.online
-    ? c.connected_since_epoch || c.last_seen_epoch || 0
-    : c.last_seen_epoch || c.connected_since_epoch || 0;
+    ? c.connected_since || c.last_seen || 0
+    : c.last_seen || c.connected_since || 0;
 }
 
 function StatusPill({ online }: { online: boolean }) {
@@ -110,8 +111,10 @@ function ProtoTags({ c }: { c: Client }) {
 // `inline` is the phone variant: one compact line under the name
 // ("connected 5h ago") instead of the desktop column's two-line stack.
 function ActivityTime({ c, inline = false }: { c: Client; inline?: boolean }) {
-  const rel = (inline ? relativeTimeShort : relativeTime)(relevantEpoch(c));
-  const exact = c.online ? c.connected_since : c.last_seen || c.connected_since;
+  const { dateTime } = useDateTime();
+  const epoch = relevantEpoch(c);
+  const rel = (inline ? relativeTimeShort : relativeTime)(epoch);
+  const exact = dateTime(epoch);
   const kind = <span className="clients-time-kind">{c.online ? 'connected' : 'last seen'}</span>;
   const text = inline ? (
     <span className="clients-time is-inline">

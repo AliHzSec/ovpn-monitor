@@ -1,16 +1,16 @@
 package model
 
 type Client struct {
-	CommonName            string `json:"common_name"`
-	RealAddress           string `json:"real_address"`
-	VPNAddress            string `json:"vpn_address"`
-	BytesReceived         int64  `json:"bytes_received"`
-	BytesSent             int64  `json:"bytes_sent"`
-	TotalTraffic          int64  `json:"total_traffic"`
-	ConnectedSince        string `json:"connected_since"`
-	LastSeen              string `json:"last_seen"`
-	ConnectedSinceEpoch   int64  `json:"connected_since_epoch"`
-	LastSeenEpoch         int64  `json:"last_seen_epoch"`
+	CommonName    string `json:"common_name"`
+	RealAddress   string `json:"real_address"`
+	VPNAddress    string `json:"vpn_address"`
+	BytesReceived int64  `json:"bytes_received"`
+	BytesSent     int64  `json:"bytes_sent"`
+	TotalTraffic  int64  `json:"total_traffic"`
+	// Unix seconds (UTC); 0 = never. Formatting into a timezone is the
+	// frontend's job (panel_timezone), never the server's.
+	ConnectedSince        int64  `json:"connected_since"`
+	LastSeen              int64  `json:"last_seen"`
 	BytesReceivedReadable string `json:"bytes_received_readable"`
 	BytesSentReadable     string `json:"bytes_sent_readable"`
 	TotalTrafficReadable  string `json:"total_traffic_readable"`
@@ -62,14 +62,16 @@ type WGPeerDelta struct {
 }
 
 type LogEntry struct {
-	CommonName     string
-	RealAddress    string
-	VPNAddress     string
-	Protocol       string
-	BytesReceived  int64
-	BytesSent      int64
-	ConnectedSince string
-	ConnectedEpoch int64
+	CommonName    string
+	RealAddress   string
+	VPNAddress    string
+	Protocol      string
+	BytesReceived int64
+	BytesSent     int64
+	// ConnectedSince is OpenVPN's native ConnectedSinceT (Unix seconds). It
+	// is part of the session identity, so it must never pass through a
+	// timezone conversion.
+	ConnectedSince int64
 }
 
 // The json tags feed the window.OVPN_PORTAL bootstrap the Go server injects
@@ -78,6 +80,7 @@ type ClientPortalData struct {
 	CommonName     string `json:"common_name"`
 	VPNAddress     string `json:"vpn_address"`
 	Online         bool   `json:"online"`
-	ConnectedSince string `json:"connected_since"`
-	LastSeen       string `json:"last_seen"`
+	ConnectedSince int64  `json:"connected_since"` // Unix seconds, 0 = never
+	LastSeen       int64  `json:"last_seen"`       // Unix seconds, 0 = never
+	Timezone       string `json:"timezone"`        // panel_timezone (IANA) for display
 }

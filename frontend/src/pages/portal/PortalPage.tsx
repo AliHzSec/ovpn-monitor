@@ -7,6 +7,8 @@ import type { Client } from '@/models/types';
 import ClientAvatar from '@/components/ui/ClientAvatar';
 import CopyText from '@/components/ui/CopyText';
 import PageStatus from '@/components/ui/PageStatus';
+import { PanelTimeZoneProvider } from '@/time/PanelTimeZone';
+import { DEFAULT_TIME_ZONE, formatDateTime } from '@/utils/datetime';
 import { formatBytes } from '@/utils/format';
 
 import './PortalPage.css';
@@ -20,8 +22,9 @@ export interface PortalBootstrap {
   common_name: string;
   vpn_address: string;
   online: boolean;
-  connected_since: string;
-  last_seen: string;
+  connected_since: number; // Unix seconds, 0 = never
+  last_seen: number; // Unix seconds, 0 = never
+  timezone: string; // panel timezone (IANA) every date is rendered in
 }
 
 declare global {
@@ -36,8 +39,9 @@ export function readPortalBootstrap(): PortalBootstrap {
     common_name: raw?.common_name ?? '',
     vpn_address: raw?.vpn_address ?? '',
     online: raw?.online ?? false,
-    connected_since: raw?.connected_since ?? '',
-    last_seen: raw?.last_seen ?? '',
+    connected_since: typeof raw?.connected_since === 'number' ? raw.connected_since : 0,
+    last_seen: typeof raw?.last_seen === 'number' ? raw.last_seen : 0,
+    timezone: raw?.timezone || DEFAULT_TIME_ZONE,
   };
 }
 
@@ -117,109 +121,112 @@ export function PortalPage() {
   const filterLabel = FILTERS.find((f) => f.value === filter)?.label ?? 'Today';
 
 
+  const connectedSince = formatDateTime(portal.connected_since, portal.timezone);
+  const lastSeen = formatDateTime(portal.last_seen, portal.timezone);
+
   return (
-    <div className="portal-page">
-      {/* TOPBAR — no sidebar, no logout */}
-      <header className="portal-topbar">
-        <div className="portal-logo-text">
-          <span className="portal-logo-dot" />
-          Server Monitor
-        </div>
-        <PageStatus updatedAt={usageQuery.dataUpdatedAt} stale={usageQuery.isError} />
-      </header>
-
-      <main className="portal-main">
-        {/* Hero */}
-        <div className="portal-hero">
-          <ClientAvatar online={portal.online} size="lg" />
-          <div className="portal-hero-name">{portal.common_name || EMPTY}</div>
-          <div className="portal-hero-ip">
-            {portal.vpn_address ? <CopyText text={portal.vpn_address} /> : EMPTY}
+    <PanelTimeZoneProvider timeZone={portal.timezone}>
+      <div className="portal-page">
+        {/* TOPBAR — no sidebar, no logout */}
+        <header className="portal-topbar">
+          <div className="portal-logo-text">
+            <span className="portal-logo-dot" />
+            Server Monitor
           </div>
-          <div className="portal-hero-badge-row">
-            <span className={`dc-status ${portal.online ? 'is-online' : 'is-offline'}`}>
-              {portal.online ? 'Online' : 'Offline'}
-            </span>
+          <PageStatus updatedAt={usageQuery.dataUpdatedAt} stale={usageQuery.isError} />
+        </header>
+
+        <main className="portal-main">
+          {/* Hero */}
+          <div className="portal-hero">
+            <ClientAvatar online={portal.online} size="lg" />
+            <div className="portal-hero-name">{portal.common_name || EMPTY}</div>
+            <div className="portal-hero-ip">
+              {portal.vpn_address ? <CopyText text={portal.vpn_address} /> : EMPTY}
+            </div>
+            <div className="portal-hero-badge-row">
+              <span className={`dc-status ${portal.online ? 'is-online' : 'is-offline'}`}>
+                {portal.online ? 'Online' : 'Offline'}
+              </span>
+            </div>
+            {portal.online && connectedSince ? (
+              <div className="portal-hero-time connected">Connected since {connectedSince}</div>
+            ) : !portal.online && lastSeen ? (
+              <div className="portal-hero-time last-seen">Last seen {lastSeen}</div>
+            ) : null}
+            <div className="portal-hero-divider" />
           </div>
-          {portal.online ? (
-            <div className="portal-hero-time connected">
-              Connected since {portal.connected_since}
-            </div>
-          ) : portal.last_seen ? (
-            <div className="portal-hero-time last-seen">Last seen {portal.last_seen}</div>
-          ) : null}
-          <div className="portal-hero-divider" />
-        </div>
 
-        {/* Filter tabs — placed above the Usage card they control */}
-        <div className="portal-filter-group">
-          <Segmented<FilterValue>
-            options={FILTERS.map((f) => ({ value: f.value, label: f.label }))}
-            value={filter}
-            onChange={setFilter}
-          />
-        </div>
+          {/* Filter tabs — placed above the Usage card they control */}
+          <div className="portal-filter-group">
+            <Segmented<FilterValue>
+              options={FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+              value={filter}
+              onChange={setFilter}
+            />
+          </div>
 
-        {/* Stats row: Usage (filtered) + All Time */}
-        <div className="portal-stats-grid">
-          <section className="portal-stat-card c-usage">
-            <div className="portal-stat-card-title">
-              Usage <span className="dc-period">{filterLabel}</span>
-            </div>
-            <div className="portal-stat-rows">
-              <StatRow
-                dotColor="var(--color-primary)"
-                label="Total"
-                value={usage ? statText(usage.total_traffic_readable, usage.total_traffic) : EMPTY}
-                valueClass="total"
-              />
-              <StatRow
-                dotColor="var(--recv-color)"
-                label="Download"
-                value={usage ? statText(usage.bytes_received_readable, usage.bytes_received) : EMPTY}
-                valueClass="recv"
-              />
-              <StatRow
-                dotColor="var(--sent-color)"
-                label="Upload"
-                value={usage ? statText(usage.bytes_sent_readable, usage.bytes_sent) : EMPTY}
-                valueClass="sent"
-              />
-            </div>
-          </section>
+          {/* Stats row: Usage (filtered) + All Time */}
+          <div className="portal-stats-grid">
+            <section className="portal-stat-card c-usage">
+              <div className="portal-stat-card-title">
+                Usage <span className="dc-period">{filterLabel}</span>
+              </div>
+              <div className="portal-stat-rows">
+                <StatRow
+                  dotColor="var(--color-primary)"
+                  label="Total"
+                  value={usage ? statText(usage.total_traffic_readable, usage.total_traffic) : EMPTY}
+                  valueClass="total"
+                />
+                <StatRow
+                  dotColor="var(--recv-color)"
+                  label="Download"
+                  value={usage ? statText(usage.bytes_received_readable, usage.bytes_received) : EMPTY}
+                  valueClass="recv"
+                />
+                <StatRow
+                  dotColor="var(--sent-color)"
+                  label="Upload"
+                  value={usage ? statText(usage.bytes_sent_readable, usage.bytes_sent) : EMPTY}
+                  valueClass="sent"
+                />
+              </div>
+            </section>
 
-          <section className="portal-stat-card c-alltime">
-            <div className="portal-stat-card-title">
-              All time
-            </div>
-            <div className="portal-stat-rows">
-              <StatRow
-                dotColor="var(--text-secondary)"
-                label="Total"
-                value={
-                  allTime ? statText(allTime.total_traffic_readable, allTime.total_traffic) : EMPTY
-                }
-                valueClass="traffic-total"
-              />
-              <StatRow
-                dotColor="var(--recv-color)"
-                label="Download"
-                value={
-                  allTime ? statText(allTime.bytes_received_readable, allTime.bytes_received) : EMPTY
-                }
-                valueClass="recv"
-              />
-              <StatRow
-                dotColor="var(--sent-color)"
-                label="Upload"
-                value={allTime ? statText(allTime.bytes_sent_readable, allTime.bytes_sent) : EMPTY}
-                valueClass="sent"
-              />
-            </div>
-          </section>
-        </div>
-      </main>
-    </div>
+            <section className="portal-stat-card c-alltime">
+              <div className="portal-stat-card-title">
+                All time
+              </div>
+              <div className="portal-stat-rows">
+                <StatRow
+                  dotColor="var(--text-secondary)"
+                  label="Total"
+                  value={
+                    allTime ? statText(allTime.total_traffic_readable, allTime.total_traffic) : EMPTY
+                  }
+                  valueClass="traffic-total"
+                />
+                <StatRow
+                  dotColor="var(--recv-color)"
+                  label="Download"
+                  value={
+                    allTime ? statText(allTime.bytes_received_readable, allTime.bytes_received) : EMPTY
+                  }
+                  valueClass="recv"
+                />
+                <StatRow
+                  dotColor="var(--sent-color)"
+                  label="Upload"
+                  value={allTime ? statText(allTime.bytes_sent_readable, allTime.bytes_sent) : EMPTY}
+                  valueClass="sent"
+                />
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </PanelTimeZoneProvider>
   );
 }
 

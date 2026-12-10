@@ -14,7 +14,7 @@ import (
 // LogEntry is one journal record of a service unit, trimmed to what the
 // panel's log viewer shows.
 type LogEntry struct {
-	Time     int64  `json:"time"`     // unix milliseconds
+	Time     int64  `json:"time"`     // Unix seconds, like every timestamp the API returns
 	Priority int    `json:"priority"` // syslog level: 0 emerg … 3 err, 4 warning … 7 debug
 	Ident    string `json:"ident"`    // SYSLOG_IDENTIFIER, e.g. "openvpn", "wg-quick"
 	Message  string `json:"message"`
@@ -77,7 +77,7 @@ func parseJournalJSON(out []byte) []LogEntry {
 			e.Ident = rec.Comm
 		}
 		if us, err := strconv.ParseInt(rec.Realtime, 10, 64); err == nil {
-			e.Time = us / 1000
+			e.Time = us / 1_000_000 // journald realtime is microseconds since the epoch
 		}
 		if p, err := strconv.Atoi(rec.Priority); err == nil {
 			e.Priority = p

@@ -3,9 +3,9 @@ package db
 import (
 	"context"
 	"database/sql"
-	"time"
 
 	"ovpnmonitor/internal/model"
+	"ovpnmonitor/internal/timeutil"
 )
 
 func (d *DB) UpsertKnownClient(ctx context.Context, name string) error {
@@ -34,28 +34,10 @@ func (d *DB) ClientProtocolSplit(ctx context.Context, commonName string) (ovpn, 
 	return
 }
 
-// CutoffFor returns the lower-bound timestamp for a traffic filter together
-// with the filter kind, which selects the session JOIN condition (see
-// joinCondition). An unbounded filter (e.g. "all") yields empty strings.
-func CutoffFor(filter string) (cutoff, kind string) {
-	now := time.Now()
-	switch filter {
-	case "today":
-		return now.Format("2006-01-02") + " 00:00:00", "today"
-	case "week":
-		return now.AddDate(0, 0, -7).Format("2006-01-02 15:04:05"), "week"
-	case "month":
-		return now.AddDate(0, -1, 0).Format("2006-01-02 15:04:05"), "month"
-	case "current":
-		// Live sessions only: no timestamp bound, the JOIN keeps open sessions.
-		return "", "current"
-	default:
-		return "", ""
-	}
-}
-
-// joinCondition returns the session LEFT JOIN predicate for a filter kind.
-// The bounded kinds bind the cutoff timestamp twice; "current" binds nothing. The returned fragment is
+// joinCondition returns the session LEFT JOIN predicate for a period kind
+// (see timeutil.PeriodFor). The bounded kinds bind the cutoff — Unix seconds —
+// twice; "current" binds nothing. All comparisons are integer comparisons of
+// absolute instants, so no timezone is involved. The returned fragment is
 // a fixed internal constant (no user input), so concatenating it is injection-safe.
 func joinCondition(kind string) string {
 	switch kind {
@@ -79,9 +61,8 @@ func joinCondition(kind string) string {
 	}
 }
 
-func (d *DB) QueryClients(ctx context.Context, filter string) ([]model.Client, error) {
-	cutoff, kind := CutoffFor(filter)
-
+// QueryClients aggregates every client's traffic within period.
+func (d *DB) QueryClients(ctx context.Context, period timeutil.Period) ([]model.Client, error) {
 	query := `
 		SELECT
 			c.common_name,
@@ -90,10 +71,10 @@ func (d *DB) QueryClients(ctx context.Context, filter string) ([]model.Client, e
 			COALESCE(SUM(s.bytes_received), 0)                AS bytes_received,
 			COALESCE(SUM(s.bytes_sent), 0)                    AS bytes_sent,
 			COALESCE(SUM(s.bytes_received + s.bytes_sent), 0) AS total_traffic,
-			COALESCE(MAX(s.connected_since), '')              AS connected_since,
+			COALESCE(MAX(s.connected_since), 0)               AS connected_since,
 			c.last_seen
 		FROM clients c
-		LEFT JOIN sessions s ON s.client_id = c.id` + joinCondition(kind) + `
+		LEFT JOIN sessions s ON s.client_id = c.id` + joinCondition(period.Kind) + `
 		GROUP BY c.id
 		ORDER BY total_traffic DESC`
 
@@ -101,8 +82,8 @@ func (d *DB) QueryClients(ctx context.Context, filter string) ([]model.Client, e
 		rows *sql.Rows
 		err  error
 	)
-	if cutoff != "" {
-		rows, err = d.db.QueryContext(ctx, query, cutoff, cutoff)
+	if period.Bounded {
+		rows, err = d.db.QueryContext(ctx, query, period.Cutoff, period.Cutoff)
 	} else {
 		rows, err = d.db.QueryContext(ctx, query)
 	}
@@ -124,8 +105,6 @@ func (d *DB) QueryClients(ctx context.Context, filter string) ([]model.Client, e
 		c.BytesReceivedReadable = FormatBytes(c.BytesReceived)
 		c.BytesSentReadable = FormatBytes(c.BytesSent)
 		c.TotalTrafficReadable = FormatBytes(c.TotalTraffic)
-		c.ConnectedSinceEpoch = parseLocalEpoch(c.ConnectedSince)
-		c.LastSeenEpoch = parseLocalEpoch(c.LastSeen)
 		clients = append(clients, c)
 	}
 	if err := rows.Err(); err != nil {
@@ -142,7 +121,7 @@ func (d *DB) ClientByVPNAddress(ctx context.Context, vpnAddr string) (*model.Cli
 			COALESCE(SUM(s.bytes_received), 0),
 			COALESCE(SUM(s.bytes_sent), 0),
 			COALESCE(SUM(s.bytes_received + s.bytes_sent), 0),
-			COALESCE(MAX(s.connected_since), ''),
+			COALESCE(MAX(s.connected_since), 0),
 			c.last_seen
 		FROM clients c
 		LEFT JOIN sessions s ON s.client_id = c.id
@@ -160,8 +139,6 @@ func (d *DB) ClientByVPNAddress(ctx context.Context, vpnAddr string) (*model.Cli
 	c.BytesReceivedReadable = FormatBytes(c.BytesReceived)
 	c.BytesSentReadable = FormatBytes(c.BytesSent)
 	c.TotalTrafficReadable = FormatBytes(c.TotalTraffic)
-	c.ConnectedSinceEpoch = parseLocalEpoch(c.ConnectedSince)
-	c.LastSeenEpoch = parseLocalEpoch(c.LastSeen)
 	return &c, nil
 }
 
@@ -176,7 +153,7 @@ func (d *DB) ClientByName(ctx context.Context, commonName string) (*model.Client
 			COALESCE(SUM(s.bytes_received), 0),
 			COALESCE(SUM(s.bytes_sent), 0),
 			COALESCE(SUM(s.bytes_received + s.bytes_sent), 0),
-			COALESCE(MAX(s.connected_since), ''),
+			COALESCE(MAX(s.connected_since), 0),
 			c.last_seen
 		FROM clients c
 		LEFT JOIN sessions s ON s.client_id = c.id
@@ -194,12 +171,11 @@ func (d *DB) ClientByName(ctx context.Context, commonName string) (*model.Client
 	c.BytesReceivedReadable = FormatBytes(c.BytesReceived)
 	c.BytesSentReadable = FormatBytes(c.BytesSent)
 	c.TotalTrafficReadable = FormatBytes(c.TotalTraffic)
-	c.ConnectedSinceEpoch = parseLocalEpoch(c.ConnectedSince)
-	c.LastSeenEpoch = parseLocalEpoch(c.LastSeen)
 	return &c, nil
 }
 
-func (d *DB) ClientStatsByName(ctx context.Context, commonName, cutoff, kind string) (*model.Client, error) {
+// ClientStatsByName aggregates one client's traffic within period.
+func (d *DB) ClientStatsByName(ctx context.Context, commonName string, period timeutil.Period) (*model.Client, error) {
 	query := `
 		SELECT
 			c.common_name,
@@ -207,15 +183,15 @@ func (d *DB) ClientStatsByName(ctx context.Context, commonName, cutoff, kind str
 			COALESCE(SUM(s.bytes_received), 0),
 			COALESCE(SUM(s.bytes_sent), 0),
 			COALESCE(SUM(s.bytes_received + s.bytes_sent), 0),
-			COALESCE(MAX(s.connected_since), ''),
+			COALESCE(MAX(s.connected_since), 0),
 			c.last_seen
 		FROM clients c
-		LEFT JOIN sessions s ON s.client_id = c.id` + joinCondition(kind) + `
+		LEFT JOIN sessions s ON s.client_id = c.id` + joinCondition(period.Kind) + `
 		WHERE c.common_name = ?
 		GROUP BY c.id`
 	var row *sql.Row
-	if cutoff != "" {
-		row = d.db.QueryRowContext(ctx, query, cutoff, cutoff, commonName)
+	if period.Bounded {
+		row = d.db.QueryRowContext(ctx, query, period.Cutoff, period.Cutoff, commonName)
 	} else {
 		row = d.db.QueryRowContext(ctx, query, commonName)
 	}
@@ -230,8 +206,6 @@ func (d *DB) ClientStatsByName(ctx context.Context, commonName, cutoff, kind str
 	c.BytesReceivedReadable = FormatBytes(c.BytesReceived)
 	c.BytesSentReadable = FormatBytes(c.BytesSent)
 	c.TotalTrafficReadable = FormatBytes(c.TotalTraffic)
-	c.ConnectedSinceEpoch = parseLocalEpoch(c.ConnectedSince)
-	c.LastSeenEpoch = parseLocalEpoch(c.LastSeen)
 	return &c, nil
 }
 

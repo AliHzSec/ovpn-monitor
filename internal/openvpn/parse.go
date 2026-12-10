@@ -60,6 +60,9 @@ func parseOpenVPNLog(f io.Reader, certs *CertWhitelist, logger *slog.Logger) ([]
 			continue
 		}
 
+		// record[8] is ConnectedSinceT: OpenVPN's native Unix timestamp. It is
+		// stored as-is; the human-readable record[7] is deliberately ignored
+		// because it is rendered in OpenVPN's local timezone.
 		epoch, err := strconv.ParseInt(record[8], 10, 64)
 		if err != nil {
 			logger.Warn("skipping malformed log line", "line", line, "error", err)
@@ -73,8 +76,6 @@ func parseOpenVPNLog(f io.Reader, certs *CertWhitelist, logger *slog.Logger) ([]
 			logger.Warn("skipping line with implausible connected-since epoch", "epoch", epoch, "common_name", name)
 			continue
 		}
-		connectedSince := time.Unix(epoch, 0).Local().Format("2006-01-02 15:04:05")
-
 		entries = append(entries, model.LogEntry{
 			CommonName:     name,
 			RealAddress:    record[2],
@@ -82,8 +83,7 @@ func parseOpenVPNLog(f io.Reader, certs *CertWhitelist, logger *slog.Logger) ([]
 			Protocol:       protocolOf(record[2]),
 			BytesReceived:  bytesReceived,
 			BytesSent:      bytesSent,
-			ConnectedSince: connectedSince,
-			ConnectedEpoch: epoch,
+			ConnectedSince: epoch,
 		})
 	}
 

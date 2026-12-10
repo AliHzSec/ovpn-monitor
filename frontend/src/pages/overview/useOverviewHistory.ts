@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { SystemStats } from '@/models/types';
+import { usePanelTimeZone } from '@/time/PanelTimeZone';
+import { formatClock } from '@/utils/datetime';
 
 // Same window size as 3x-ui's useOverviewHistory (72 samples). Unlike 3x-ui we
 // have no backend history endpoint, so the window is seeded empty and fills
@@ -61,12 +63,6 @@ export function peak(values: number[]): number {
   return max;
 }
 
-function formatClock(epochSeconds: number): string {
-  const d = new Date(epochSeconds * 1000);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 // Rolling client-side history for every metric the overview charts. One point
 // is appended per serverStats update — keyed on dataUpdatedAt so each WS push
 // / poll refetch is exactly one sample.
@@ -92,7 +88,12 @@ export function useOverviewHistory(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataUpdatedAt]);
 
-  const labels = useMemo(() => trend.times.map(formatClock), [trend.times]);
+  // Chart axis labels in the panel timezone (samples are Unix seconds).
+  const timeZone = usePanelTimeZone();
+  const labels = useMemo(
+    () => trend.times.map((t) => formatClock(t, timeZone)),
+    [trend.times, timeZone],
+  );
 
   return useMemo(() => ({ series: trend.series, labels }), [trend.series, labels]);
 }

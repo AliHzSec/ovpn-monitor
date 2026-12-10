@@ -8,6 +8,7 @@ import { useClient } from '@/api/queries/useClient';
 import { keys } from '@/api/queryKeys';
 import ClientAvatar from '@/components/ui/ClientAvatar';
 import PageShell from '@/components/ui/PageShell';
+import { useDateTime } from '@/time/PanelTimeZone';
 import { formatBytes, relativeTime } from '@/utils/format';
 
 import './ClientDetailPage.css';
@@ -26,6 +27,7 @@ export function ClientDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const { dateTime } = useDateTime();
   const clientQuery = useClient(name);
   const client = clientQuery.data;
 
@@ -46,14 +48,12 @@ export function ClientDetailPage() {
 
   const online = !!client?.online;
   const timeLabel = online ? 'Connected since' : 'Last seen';
-  const timeValue = client
-    ? (online ? client.connected_since : client.last_seen || client.connected_since) || 'Never'
-    : '—';
   const timeEpoch = client
     ? online
-      ? client.connected_since_epoch || client.last_seen_epoch || 0
-      : client.last_seen_epoch || client.connected_since_epoch || 0
+      ? client.connected_since || client.last_seen || 0
+      : client.last_seen || client.connected_since || 0
     : 0;
+  const timeValue = client ? dateTime(timeEpoch) || 'Never' : '—';
 
   const notFound = clientQuery.isError && !client;
 

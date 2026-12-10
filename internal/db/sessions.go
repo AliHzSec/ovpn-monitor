@@ -2,9 +2,9 @@ package db
 
 import (
 	"context"
-	"time"
 
 	"ovpnmonitor/internal/model"
+	"ovpnmonitor/internal/timeutil"
 )
 
 // CloseAllOpenSessions marks every currently-open OpenVPN-family session as
@@ -13,7 +13,8 @@ import (
 // poller, and an OpenVPN outage says nothing about WireGuard connectivity.
 func (d *DB) CloseAllOpenSessions(ctx context.Context) error {
 	_, err := d.db.ExecContext(ctx,
-		`UPDATE sessions SET disconnected_at = datetime('now','localtime') WHERE disconnected_at IS NULL AND protocol != 'wireguard'`)
+		`UPDATE sessions SET disconnected_at = ? WHERE disconnected_at IS NULL AND protocol != 'wireguard'`,
+		timeutil.Now())
 	if err == nil {
 		// Every OpenVPN client is now offline; forget any pending absence counts
 		// (the absent map only ever tracks OpenVPN-session absence).
@@ -31,7 +32,7 @@ func (d *DB) ProcessLogEntries(ctx context.Context, entries []model.LogEntry) er
 	}
 	defer tx.Rollback()
 
-	now := time.Now().Format("2006-01-02 15:04:05")
+	now := timeutil.Now()
 	seenClientIDs := make(map[int64]bool, len(entries))
 
 	for _, entry := range entries {

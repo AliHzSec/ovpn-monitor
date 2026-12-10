@@ -12,7 +12,7 @@ not json
 	if len(got) != 3 {
 		t.Fatalf("want 3 entries, got %d: %+v", len(got), got)
 	}
-	if got[0].Time != 1733800000123 || got[0].Priority != 6 || got[0].Ident != "openvpn" ||
+	if got[0].Time != 1733800000 || got[0].Priority != 6 || got[0].Ident != "openvpn" ||
 		got[0].Message != "Initialization Sequence Completed" {
 		t.Errorf("entry 0: %+v", got[0])
 	}

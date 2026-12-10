@@ -57,8 +57,9 @@ func TestServePortalInjectsBootstrap(t *testing.T) {
 		CommonName:     "alice",
 		VPNAddress:     "10.8.0.2",
 		Online:         true,
-		ConnectedSince: "2026-01-01 10:00:00",
-		LastSeen:       "2026-01-01 11:00:00",
+		ConnectedSince: 1767261600,
+		LastSeen:       1767265200,
+		Timezone:       "Asia/Tehran",
 	}
 
 	rec := httptest.NewRecorder()
@@ -94,8 +95,9 @@ func TestServePortalInjectsBootstrap(t *testing.T) {
 		"common_name":     "alice",
 		"vpn_address":     "10.8.0.2",
 		"online":          true,
-		"connected_since": "2026-01-01 10:00:00",
-		"last_seen":       "2026-01-01 11:00:00",
+		"connected_since": float64(1767261600),
+		"last_seen":       float64(1767265200),
+		"timezone":        "Asia/Tehran",
 	}
 	for k, v := range want {
 		if payload[k] != v {

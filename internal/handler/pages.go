@@ -14,6 +14,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"ovpnmonitor/internal/auth"
 	"ovpnmonitor/internal/model"
+	"ovpnmonitor/internal/timeutil"
 	"ovpnmonitor/internal/web"
 )
 
@@ -34,7 +35,7 @@ type settingsSection struct {
 // settingsSections lists the sub-pages in sidebar order. The first entry is
 // the default landing section for /settings.
 var settingsSections = []settingsSection{
-	{"general", "General", []string{"addr", "admin_user", "poll_interval"}},
+	{"general", "General", []string{"addr", "admin_user", "poll_interval", timeutil.SettingKey}},
 	{"openvpn", "OpenVPN", []string{
 		"openvpn_status_log", "openvpn_cert_dir",
 		"openvpn_ipp_file", "openvpn_server_config",
@@ -145,8 +146,8 @@ func registerPages(mux *http.ServeMux, d Deps) {
 	spa := auth.AuthMiddleware(d.Sessions, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		web.ServePage(w, "index.html")
 	}))
-	mux.Handle("GET /panel", spa)   // exact; "/panel/{$}" would only match "/panel/"
-	mux.Handle("GET /panel/", spa)  // subtree + SPA fallback
+	mux.Handle("GET /panel", spa)  // exact; "/panel/{$}" would only match "/panel/"
+	mux.Handle("GET /panel/", spa) // subtree + SPA fallback
 	mux.Handle("GET /settings", spa)
 	mux.Handle("GET /settings/", spa)
 
@@ -191,9 +192,11 @@ func registerPages(mux *http.ServeMux, d Deps) {
 			fmt.Fprint(w, `<!DOCTYPE html><html><head><link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&display=swap" rel="stylesheet"></head><body style="font-family:'ABeeZee',sans-serif;background:#070b0f;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center"><p>Your VPN session was not found. Please reconnect.</p></body></html>`)
 			return
 		}
+		zone, _ := d.panelZone(r.Context())
 		data := model.ClientPortalData{
 			CommonName: commonName,
 			VPNAddress: clientIP.String(),
+			Timezone:   zone,
 		}
 		// Look up by the resolved NAME rather than by vpn_address: for a client
 		// provisioned in both systems, the clients.vpn_address column holds
@@ -244,6 +247,15 @@ func (d Deps) saveSettings(w http.ResponseWriter, r *http.Request, keys []string
 		d.Logger.Error("settings: read current: " + err.Error())
 		http.Error(w, "Internal Error", http.StatusInternalServerError)
 		return
+	}
+
+	// The panel timezone must be a real IANA identifier; anything else is
+	// rejected before any key is written, so a bad value never lands.
+	if slices.Contains(keys, timeutil.SettingKey) {
+		if vals, ok := r.PostForm[timeutil.SettingKey]; ok && len(vals) > 0 && !timeutil.ValidZone(vals[0]) {
+			http.Error(w, "Invalid time zone", http.StatusBadRequest)
+			return
+		}
 	}
 
 	// A listening-address change requires a restart. It is only ever detected

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"sync"
 
 	"golang.org/x/crypto/bcrypt"
@@ -33,13 +34,13 @@ func (d *DB) Migrate(ctx context.Context) error {
 			common_name  TEXT NOT NULL UNIQUE,
 			vpn_address  TEXT NOT NULL DEFAULT '',
 			real_address TEXT NOT NULL DEFAULT '',
-			last_seen    TEXT NOT NULL DEFAULT ''
+			last_seen    INTEGER NOT NULL DEFAULT 0 -- Unix seconds, 0 = never
 		)`,
 		`CREATE TABLE IF NOT EXISTS sessions (
 			id              INTEGER PRIMARY KEY,
 			client_id       INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
-			connected_since TEXT NOT NULL,
-			disconnected_at TEXT,
+			connected_since INTEGER NOT NULL, -- Unix seconds
+			disconnected_at INTEGER,          -- Unix seconds, NULL = still open
 			bytes_received  INTEGER NOT NULL DEFAULT 0 CHECK (bytes_received >= 0),
 			bytes_sent      INTEGER NOT NULL DEFAULT 0 CHECK (bytes_sent >= 0),
 			real_address    TEXT NOT NULL DEFAULT '',
@@ -61,7 +62,7 @@ func (d *DB) Migrate(ctx context.Context) error {
 			name       TEXT NOT NULL,
 			last_rx    INTEGER NOT NULL DEFAULT 0,
 			last_tx    INTEGER NOT NULL DEFAULT 0,
-			updated_at TEXT NOT NULL DEFAULT ''
+			updated_at INTEGER NOT NULL DEFAULT 0 -- Unix seconds
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_sessions_client_id ON sessions(client_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_sessions_connected_since ON sessions(connected_since)`,
@@ -87,16 +88,43 @@ func (d *DB) Migrate(ctx context.Context) error {
 		`INSERT OR IGNORE INTO settings (key, value) VALUES ('wireguard_conf', '/etc/wireguard/wg0.conf')`,
 		`INSERT OR IGNORE INTO settings (key, value) VALUES ('wireguard_interface', 'wg0')`,
 		`INSERT OR IGNORE INTO settings (key, value) VALUES ('wireguard_handshake_timeout', '180s')`,
+		// Display timezone (IANA). Presentation only: stored timestamps are
+		// Unix seconds and never depend on it. See the timeutil package.
+		`INSERT OR IGNORE INTO settings (key, value) VALUES ('panel_timezone', 'UTC')`,
 	}
 	for _, s := range stmts {
 		if _, err := d.db.ExecContext(ctx, s); err != nil {
 			return err
 		}
 	}
+	if err := d.checkTimestampStorage(ctx); err != nil {
+		return err
+	}
 	// Ensure the admin password is stored as a bcrypt hash. This converts the
 	// default 'admin' seed and any pre-existing plaintext value to a hash.
 	if err := d.ensureHashedAdminPassword(ctx); err != nil {
 		return err
+	}
+	return nil
+}
+
+// checkTimestampStorage refuses to run against a database that still holds
+// the legacy "YYYY-MM-DD HH:MM:SS" local-time strings. Those values carry no
+// timezone, so mixing them with Unix timestamps would silently corrupt period
+// filters, session identity and traffic accounting. Such a database must be
+// converted to Unix seconds before this version starts.
+func (d *DB) checkTimestampStorage(ctx context.Context) error {
+	var legacy int
+	err := d.db.QueryRowContext(ctx, `
+		SELECT
+			(SELECT COUNT(*) FROM sessions WHERE typeof(connected_since) != 'integer'
+				OR (disconnected_at IS NOT NULL AND typeof(disconnected_at) != 'integer')) +
+			(SELECT COUNT(*) FROM clients WHERE typeof(last_seen) != 'integer')`).Scan(&legacy)
+	if err != nil {
+		return err
+	}
+	if legacy > 0 {
+		return fmt.Errorf("database holds %d rows with legacy text timestamps; convert them to Unix seconds before starting", legacy)
 	}
 	return nil
 }
@@ -140,6 +168,16 @@ func (d *DB) GetAllSettings(ctx context.Context) (map[string]string, error) {
 		vals[k] = v
 	}
 	return vals, rows.Err()
+}
+
+// GetSetting returns one setting's value ("" when the key is absent).
+func (d *DB) GetSetting(ctx context.Context, key string) (string, error) {
+	var v string
+	err := d.db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, key).Scan(&v)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return v, err
 }
 
 func (d *DB) SaveSetting(ctx context.Context, key, value string) error {

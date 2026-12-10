@@ -4,9 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"time"
 
 	"ovpnmonitor/internal/model"
+	"ovpnmonitor/internal/timeutil"
 )
 
 // CloseAllWGSessions is the WireGuard counterpart of CloseAllOpenSessions,
@@ -14,7 +14,8 @@ import (
 // failures) so its peers don't linger as "online" with open sessions.
 func (d *DB) CloseAllWGSessions(ctx context.Context) error {
 	_, err := d.db.ExecContext(ctx,
-		`UPDATE sessions SET disconnected_at = datetime('now','localtime') WHERE disconnected_at IS NULL AND protocol = 'wireguard'`)
+		`UPDATE sessions SET disconnected_at = ? WHERE disconnected_at IS NULL AND protocol = 'wireguard'`,
+		timeutil.Now())
 	return err
 }
 
@@ -30,7 +31,7 @@ func (d *DB) CloseAllWGSessions(ctx context.Context) error {
 // baseline both land, or neither does.
 
 // upsertWGPeerState writes the peer's raw-counter baseline inside tx.
-func upsertWGPeerState(ctx context.Context, tx *sql.Tx, p model.WGPeerDelta, now string) error {
+func upsertWGPeerState(ctx context.Context, tx *sql.Tx, p model.WGPeerDelta, now int64) error {
 	_, err := tx.ExecContext(ctx,
 		`INSERT INTO wg_peer_state (pubkey, name, last_rx, last_tx, updated_at)
 		 VALUES (?, ?, ?, ?, ?)
@@ -68,7 +69,7 @@ func (d *DB) WGPeerStates(ctx context.Context) (map[string]model.WGPeerState, er
 // counters predate monitoring and there is no session to attribute them to,
 // so they are recorded as the baseline and never credited.
 func (d *DB) SaveWGPeerState(ctx context.Context, p model.WGPeerDelta) error {
-	now := time.Now().Format("2006-01-02 15:04:05")
+	now := timeutil.Now()
 	_, err := d.db.ExecContext(ctx,
 		`INSERT INTO wg_peer_state (pubkey, name, last_rx, last_tx, updated_at)
 		 VALUES (?, ?, ?, ?, ?)
@@ -98,7 +99,7 @@ func (d *DB) ApplyWGPeerDelta(ctx context.Context, p model.WGPeerDelta) error {
 	}
 	defer tx.Rollback()
 
-	now := time.Now().Format("2006-01-02 15:04:05")
+	now := timeutil.Now()
 
 	if _, err := tx.ExecContext(ctx,
 		`INSERT OR IGNORE INTO clients (common_name) VALUES (?)`, p.Name); err != nil {
@@ -174,7 +175,7 @@ func (d *DB) CloseWGPeerSession(ctx context.Context, p model.WGPeerDelta) error 
 	}
 	defer tx.Rollback()
 
-	now := time.Now().Format("2006-01-02 15:04:05")
+	now := timeutil.Now()
 
 	var clientID int64
 	err = tx.QueryRowContext(ctx,
@@ -221,7 +222,7 @@ func (d *DB) ApplyWGTrailingDelta(ctx context.Context, p model.WGPeerDelta) (fol
 	}
 	defer tx.Rollback()
 
-	now := time.Now().Format("2006-01-02 15:04:05")
+	now := timeutil.Now()
 
 	res, err := tx.ExecContext(ctx,
 		`UPDATE sessions SET bytes_received = bytes_received + ?, bytes_sent = bytes_sent + ?
@@ -251,9 +252,9 @@ func (d *DB) ApplyWGTrailingDelta(ctx context.Context, p model.WGPeerDelta) (fol
 // (removed from the interface), where no final counters exist to fold in.
 func (d *DB) CloseWGSessionByName(ctx context.Context, name string) error {
 	_, err := d.db.ExecContext(ctx,
-		`UPDATE sessions SET disconnected_at = datetime('now','localtime')
+		`UPDATE sessions SET disconnected_at = ?
 		 WHERE protocol = 'wireguard' AND disconnected_at IS NULL
-		   AND client_id IN (SELECT id FROM clients WHERE common_name = ?)`, name)
+		   AND client_id IN (SELECT id FROM clients WHERE common_name = ?)`, timeutil.Now(), name)
 	return err
 }
 

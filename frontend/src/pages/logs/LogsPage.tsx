@@ -13,6 +13,7 @@ import { HttpError, get } from '@/api/http';
 import { keys } from '@/api/queryKeys';
 import PageShell from '@/components/ui/PageShell';
 import type { LogLevel, LogService, ServiceLogs } from '@/models/types';
+import { useDateTime } from '@/time/PanelTimeZone';
 
 import './LogsPage.css';
 
@@ -43,20 +44,6 @@ function parseService(raw: string | null): LogService {
   return raw === 'wireguard' ? 'wireguard' : 'openvpn';
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-// Local "YYYY-MM-DD HH:MM:SS", matching the timestamps elsewhere in the panel.
-function formatTime(ms: number): string {
-  if (!ms) return '';
-  const d = new Date(ms);
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
-    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-  );
-}
-
 // Syslog priority → row tone: 0–3 error, 4 warning, everything else plain.
 function toneOf(priority: number): string {
   if (priority <= 3) return ' is-err';
@@ -76,6 +63,8 @@ function errorText(error: unknown): string {
 }
 
 export default function LogsPage() {
+  // Journal times rendered in the panel timezone, like every date in the panel.
+  const { dateTime } = useDateTime();
   const [searchParams, setSearchParams] = useSearchParams();
   const service = parseService(searchParams.get('service'));
   const [level, setLevel] = useState<LogLevel>('');
@@ -195,7 +184,7 @@ export default function LogsPage() {
           ) : (
             shown.map((e, i) => (
               <div key={`${e.time}-${i}`} className={`logs-line${toneOf(e.priority)}`}>
-                <span className="logs-time">{formatTime(e.time)}</span>
+                <span className="logs-time">{dateTime(e.time)}</span>
                 {e.ident ? <span className="logs-ident">{e.ident}</span> : null}
                 <span className="logs-msg">{e.message}</span>
               </div>

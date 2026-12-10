@@ -41,10 +41,8 @@ export interface Client {
   bytes_received: number;
   bytes_sent: number;
   total_traffic: number;
-  connected_since: string;
-  last_seen: string;
-  connected_since_epoch: number;
-  last_seen_epoch: number;
+  connected_since: number; // Unix seconds, 0 = never
+  last_seen: number; // Unix seconds, 0 = never
   bytes_received_readable: string;
   bytes_sent_readable: string;
   total_traffic_readable: string;
@@ -77,7 +75,7 @@ export type LogService = 'openvpn' | 'wireguard';
 export type LogLevel = '' | 'warning' | 'err';
 
 export interface LogEntry {
-  time: number; // unix milliseconds
+  time: number; // Unix seconds
   priority: number; // syslog level: 0 emerg … 3 err, 4 warning … 7 debug
   ident: string; // SYSLOG_IDENTIFIER, e.g. "openvpn", "wg-quick"
   message: string;

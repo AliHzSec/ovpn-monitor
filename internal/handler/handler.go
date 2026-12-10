@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"log/slog"
 	"net"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"ovpnmonitor/internal/model"
 	"ovpnmonitor/internal/openvpn"
 	"ovpnmonitor/internal/sysinfo"
+	"ovpnmonitor/internal/timeutil"
 	"ovpnmonitor/internal/tracker"
 	"ovpnmonitor/internal/web"
 	"ovpnmonitor/internal/wireguard"
@@ -74,6 +76,17 @@ func (d Deps) annotate(c *model.Client, ovpnOnline, wgOnlineSet map[string]bool)
 	if d.WGRegistry.Contains(c.CommonName) {
 		c.Sources = append(c.Sources, "wireguard")
 	}
+}
+
+// panelZone returns the configured panel timezone (IANA name) and its
+// location. It is read per request, so a settings change applies at once
+// without a restart; an unset or invalid value degrades to UTC.
+func (d Deps) panelZone(ctx context.Context) (string, *time.Location) {
+	name, err := d.DB.GetSetting(ctx, timeutil.SettingKey)
+	if err != nil || !timeutil.ValidZone(name) {
+		return timeutil.DefaultZone, time.UTC
+	}
+	return name, timeutil.LoadZone(name)
 }
 
 // Register mounts every route — the embedded frontend assets (web package),

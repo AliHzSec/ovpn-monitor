@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import { Alert, Button, Empty, Input, Spin } from 'antd';
+import { Alert, Button, Empty, Input, Select, Spin } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import type { Resolver } from 'react-hook-form';
@@ -11,6 +11,7 @@ import { postForm } from '@/api/http';
 import { useSettings } from '@/api/queries/useSettings';
 import { keys } from '@/api/queryKeys';
 import PageShell from '@/components/ui/PageShell';
+import { formatUtcOffset, isValidTimeZone, listTimeZones } from '@/utils/datetime';
 
 import IPv6Card from './IPv6Card';
 
@@ -25,6 +26,10 @@ const generalSchema = z.object({
   admin_user: z.string().optional(),
   admin_pass: z.string().optional(),
   poll_interval: z.string().optional(),
+  panel_timezone: z
+    .string()
+    .optional()
+    .refine((v) => !v || isValidTimeZone(v), 'Pick a time zone from the list'),
 });
 
 const openvpnSchema = z.object({
@@ -58,7 +63,22 @@ interface SettingsField {
   /** Amber note rendered under the label. */
   warning?: string;
   password?: boolean;
+  /** Rendered as a searchable IANA time zone picker. */
+  timezone?: boolean;
   autoComplete?: string;
+}
+
+// Built once: the zone list is static for the life of the page.
+let zoneOptions: { value: string; label: string }[] | null = null;
+function timeZoneOptions(current?: string) {
+  if (!zoneOptions) {
+    zoneOptions = listTimeZones().map((z) => ({ value: z, label: `${z} (${formatUtcOffset(z)})` }));
+  }
+  // Keep a stored zone selectable even if this browser's list lacks it.
+  if (current && !zoneOptions.some((o) => o.value === current)) {
+    return [{ value: current, label: current }, ...zoneOptions];
+  }
+  return zoneOptions;
 }
 
 interface SettingsSection {
@@ -106,6 +126,13 @@ const SECTIONS: Record<string, SettingsSection> = {
         label: 'Poll interval',
         placeholder: '10s',
         description: 'Status refresh cadence for OpenVPN and WireGuard',
+      },
+      {
+        name: 'panel_timezone',
+        label: 'Time zone',
+        timezone: true,
+        description:
+          'Every date and time in the panel is shown in this zone. Applies immediately and never changes stored data.',
       },
     ],
   },
@@ -227,6 +254,10 @@ export function SettingsPage() {
       // The password was consumed by the save; clear the write-only field.
       reset({ ...settingsQuery.data, admin_pass: '' });
       queryClient.invalidateQueries({ queryKey: keys.settings(section.key) });
+      // A new panel time zone re-renders every date right away.
+      if (section.key === 'general') {
+        queryClient.invalidateQueries({ queryKey: keys.panelConfig() });
+      }
     },
     onError: () => {
       setFlash({ type: 'error', message: 'Settings weren\'t saved. Check that the panel is running, then try again.' });
@@ -290,7 +321,18 @@ export function SettingsPage() {
                     name={field.name}
                     control={control}
                     render={({ field: controllerField }) =>
-                      field.password ? (
+                      field.timezone ? (
+                        <Select
+                          id={field.name}
+                          showSearch={{ optionFilterProp: 'label' }}
+                          value={controllerField.value || 'UTC'}
+                          onChange={controllerField.onChange}
+                          onBlur={controllerField.onBlur}
+                          options={timeZoneOptions(controllerField.value)}
+                          disabled={restarting}
+                          style={{ width: '100%' }}
+                        />
+                      ) : field.password ? (
                         <Input.Password
                           {...controllerField}
                           value={controllerField.value ?? ''}

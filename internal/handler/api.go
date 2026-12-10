@@ -15,6 +15,7 @@ import (
 	"ovpnmonitor/internal/auth"
 	"ovpnmonitor/internal/db"
 	"ovpnmonitor/internal/sysinfo"
+	"ovpnmonitor/internal/timeutil"
 )
 
 // registerAPI mounts the JSON and WebSocket endpoints: the authenticated admin
@@ -113,8 +114,9 @@ func registerAPI(mux *http.ServeMux, d Deps) {
 	})))
 
 	mux.Handle("/api/clients", auth.APIAuthMiddleware(d.Sessions, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		filter := r.URL.Query().Get("filter")
-		clients, err := d.DB.QueryClients(r.Context(), filter)
+		_, loc := d.panelZone(r.Context())
+		period := timeutil.PeriodFor(r.URL.Query().Get("filter"), loc, time.Now())
+		clients, err := d.DB.QueryClients(r.Context(), period)
 		if err != nil {
 			d.Logger.Error("querying clients: " + err.Error())
 			http.Error(w, "Internal Error", http.StatusInternalServerError)
@@ -167,6 +169,16 @@ func registerAPI(mux *http.ServeMux, d Deps) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(c)
+	})))
+
+	// ── Panel display configuration ─────────────────────────────────────────
+	// The panel timezone every date in the SPA is rendered in. Kept separate
+	// from /api/settings so the whole app can read it without loading a
+	// settings section.
+	mux.Handle("GET /api/panel-config", auth.APIAuthMiddleware(d.Sessions, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		zone, _ := d.panelZone(r.Context())
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"timezone": zone})
 	})))
 
 	// ── Settings sections as JSON ──────────────────────────────────────────
@@ -260,9 +272,9 @@ func registerAPI(mux *http.ServeMux, d Deps) {
 			http.Error(w, "Not Found", http.StatusNotFound)
 			return
 		}
-		filter := r.URL.Query().Get("filter")
-		cutoff, kind := db.CutoffFor(filter)
-		c, err := d.DB.ClientStatsByName(r.Context(), commonName, cutoff, kind)
+		_, loc := d.panelZone(r.Context())
+		period := timeutil.PeriodFor(r.URL.Query().Get("filter"), loc, time.Now())
+		c, err := d.DB.ClientStatsByName(r.Context(), commonName, period)
 		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				http.Error(w, "Not Found", http.StatusNotFound)
