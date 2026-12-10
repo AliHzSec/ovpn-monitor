@@ -28,7 +28,8 @@ interface GaugeCardProps {
 
 export default function GaugeCard({ bandKey, label, pct, detail }: GaugeCardProps) {
   const { color, status } = band(bandKey, pct);
-  const clamped = Math.min(100, Math.max(0, pct));
+  const clamped = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+  const empty = clamped <= 0;
 
   return (
     <section className="dc-card">
@@ -48,15 +49,23 @@ export default function GaugeCard({ bandKey, label, pct, detail }: GaugeCardProp
               fill="none"
               stroke={color}
               strokeWidth="7"
-              strokeLinecap="round"
-              // The arc's true length is 2π·44·¾ ≈ 207.3, so a dash pattern in
-              // user units could go stale and wrap (a second segment at the
-              // track's end). pathLength normalizes the path to 100 units:
-              // the pattern "pct 100" then always spans the whole path, so
-              // exactly one arc renders, filling linearly from bottom-left to
-              // bottom-right.
+              // pathLength normalizes the 270° arc to 100 units, so the dash
+              // length equals the percentage and fills clockwise from the
+              // bottom-left endpoint toward the bottom-right one.
+              //
+              // The gap is 200 (> the whole path) so the dash pattern can
+              // never repeat inside the arc. With a gap of exactly 100 the
+              // next dash began at the right endpoint, and a zero-length dash
+              // with round caps still paints a dot — which is what left a dot
+              // on both ends at 0%.
+              //
+              // At exactly 0% the fill is fully suppressed: butt caps (a
+              // zero-length butt dash paints nothing) and zero opacity, so
+              // only the neutral track remains.
               pathLength={100}
-              strokeDasharray={`${clamped} 100`}
+              strokeDasharray={`${clamped} 200`}
+              strokeLinecap={empty ? 'butt' : 'round'}
+              strokeOpacity={empty ? 0 : 1}
               className="ovp-gauge-fill"
             />
           </svg>
