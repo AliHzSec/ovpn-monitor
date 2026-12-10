@@ -137,7 +137,7 @@ export default function LogsPage() {
   const count = shown.length;
 
   return (
-    <PageShell title="Service Logs" className="logs-page">
+    <PageShell title="Service logs" className="logs-page">
       <div className="logs-controls">
         <Segmented<LogService> value={service} onChange={setService} options={SERVICES} />
         <Segmented<LogLevel> value={level} onChange={setLevel} options={LEVELS} />

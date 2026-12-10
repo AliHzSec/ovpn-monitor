@@ -65,6 +65,20 @@
   flex: 0 0 auto;
 }
 
+/* Period pill next to a card heading ("Traffic [All time]"): tells which
+   time window the numbers cover. */
+.dc-period {
+  margin-left: 4px;
+  padding: 3px 7px;
+  /* line-height 1 keeps the pill inside the heading's own line box, so a
+     card with a pill lines up with its neighbours. */
+  line-height: 1;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--color-primary);
+  letter-spacing: 0.06em;
+}
+
 /* Vertical hairline separating split cells. */
 .dc-vsep {
   width: 1px;
@@ -176,6 +190,34 @@
   .dc-status.is-online::before {
     animation: none;
   }
+}
+
+/* Keyboard focus: one visible ring for every custom interactive element
+   (antd controls draw their own). Mouse clicks don't trigger it. */
+:where(button, [role='button'], a, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Text-style back link used above page titles. */
+.dc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0 0 2px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.dc-back:hover {
+  color: var(--dc-blue);
 }
 
 /* ── 2. ANTD SKIN ────────────────────────────────────────────────────────── */

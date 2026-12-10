@@ -24,14 +24,15 @@
 
 @media (max-width: 768px) {
   .panel-shell .content-area {
-    /* room for the floating drawer handle (see layouts/AppSidebar.css) */
-    padding-top: 68px;
+    /* room for the fixed mobile top bar (see layouts/AppSidebar.css) */
+    padding-top: calc(var(--mobile-bar-h) + var(--content-pad));
   }
 }
 
 .overview-page,
 .clients-page,
 .client-detail-page,
+.logs-page,
 .settings-page,
 .portal-page {
   min-height: 100vh;
@@ -47,19 +48,45 @@
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--sp-3, 12px);
+  gap: var(--sp-3, 12px) var(--sp-6, 24px);
   margin-bottom: var(--grid-gap);
 }
 
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 .page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
   font-size: var(--fs-xl);
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--text);
   line-height: var(--lh-tight, 1.25);
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-description {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .loading-spacer {

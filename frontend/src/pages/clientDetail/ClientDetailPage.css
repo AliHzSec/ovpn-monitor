@@ -2,59 +2,30 @@
    styles/dc.css for the shared card skin). Colors come from the
    custom properties in styles/tokens.css. */
 
-.client-detail-page .client-breadcrumb {
-  font-size: var(--fs-sm);
-}
-
-/* ── CLIENT HEADER CARD ── */
-.client-detail-page .client-head-card {
-  padding: var(--card-pad);
-}
-
-.client-detail-page .client-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.client-detail-page .client-avatar.ant-avatar {
-  background: var(--dc-selected);
-  border: 1px solid var(--dc-line);
-  color: var(--dc-value);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.client-detail-page .client-avatar.ant-avatar.is-online {
-  border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
-  background: color-mix(in srgb, var(--color-success) 14%, transparent);
-  color: var(--color-success);
-}
-
-.client-detail-page .client-head-main {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* ── HEADER ── */
+.client-detail-page .client-title-name {
   min-width: 0;
-}
-
-.client-detail-page .client-name {
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: var(--lh-tight, 1.25);
   overflow-wrap: anywhere;
 }
 
-.client-detail-page .badge-row {
+.client-detail-page .page-description {
+  margin-top: 4px;
+}
+
+.client-detail-page .client-status-line {
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.client-detail-page .client-status-time {
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.client-detail-page .client-missing {
+  padding: 40px var(--card-pad);
 }
 
 /* ── INFO GRID (connection details) ── */

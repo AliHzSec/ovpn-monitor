@@ -7,12 +7,6 @@
   max-width: 880px;
 }
 
-/* ── SECTION HEAD ── */
-.settings-section-head-note {
-  font-size: var(--fs-base);
-  color: var(--text-tertiary);
-}
-
 /* ── SETTINGS CARD / FIELD ROWS ── */
 .settings-field-row {
   display: flex;
@@ -23,7 +17,8 @@
   transition: background 0.15s;
 }
 
-.settings-field-row:last-child {
+.settings-field-row:last-child,
+.settings-field-row:has(+ .settings-form-footer) {
   border-bottom: none;
 }
 
@@ -81,16 +76,20 @@
   font-size: var(--fs-base);
 }
 
-/* ── FOOTER ── */
+/* ── FOOTER ── the form's save row, closing the card. */
 .settings-form-footer {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 14px var(--card-pad);
+  border-top: 1px solid var(--dc-line);
+  background: var(--bg-elevated);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
 }
 
 .settings-form-footer-note {
-  font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--dc-faint);
 }
@@ -107,10 +106,8 @@
 }
 
 /* ── IPV6 BOX ── */
-/* Sits below the section's settings form, same card/row styling. */
-.ipv6-card {
-  margin-top: var(--grid-gap);
-}
+/* Sits below the section's settings form (the page grid supplies the gap),
+   same card/row styling. */
 
 .ipv6-switch-wrap {
   display: flex;
@@ -132,4 +129,10 @@
   .settings-field-input-wrap {
     width: 100%;
   }
+}
+
+/* The IPv6 row has only a switch on the right, so its text may use the full
+   width instead of the form's fixed label column. */
+.ipv6-card .settings-field-label-wrap {
+  flex: 1 1 auto;
 }

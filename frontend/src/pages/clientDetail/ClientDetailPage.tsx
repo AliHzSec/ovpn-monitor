@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Avatar, Breadcrumb, Button, Skeleton } from 'antd';
+import { Button, Empty, Skeleton } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
 import { useClient } from '@/api/queries/useClient';
 import { keys } from '@/api/queryKeys';
+import ClientAvatar from '@/components/ui/ClientAvatar';
 import PageShell from '@/components/ui/PageShell';
 import { formatBytes, relativeTime } from '@/utils/format';
 
@@ -29,7 +30,7 @@ export function ClientDetailPage() {
   const client = clientQuery.data;
 
   useEffect(() => {
-    document.title = name ? `${name} — Client Detail` : 'Client Detail';
+    document.title = name ? `${name} · Clients` : 'Clients';
   }, [name]);
 
   // Polling via invalidation keeps the shared query hooks untouched; cached
@@ -44,7 +45,7 @@ export function ClientDetailPage() {
   }, [name, queryClient]);
 
   const online = !!client?.online;
-  const timeLabel = online ? 'Connected Since' : 'Last Seen';
+  const timeLabel = online ? 'Connected since' : 'Last seen';
   const timeValue = client
     ? (online ? client.connected_since : client.last_seen || client.connected_since) || 'Never'
     : '—';
@@ -54,148 +55,137 @@ export function ClientDetailPage() {
       : client.last_seen_epoch || client.connected_since_epoch || 0
     : 0;
 
+  const notFound = clientQuery.isError && !client;
+
+  const statusLine = client ? (
+    <span className="client-status-line">
+      <span className={`dc-status ${online ? 'is-online' : 'is-offline'}`}>
+        {online ? 'Online' : 'Offline'}
+      </span>
+      {/* Connection-type badges: how the client is connected right now (can be
+          both at once). Hidden while offline. */}
+      {online && client.online_openvpn ? <span className="dc-tag dc-tag-ovpn">OVPN</span> : null}
+      {online && client.online_wireguard ? <span className="dc-tag dc-tag-wg">WG</span> : null}
+      {timeEpoch ? (
+        <span className="client-status-time">
+          {online ? 'connected' : 'last seen'} {relativeTime(timeEpoch)}
+        </span>
+      ) : null}
+    </span>
+  ) : null;
+
   return (
     <PageShell
-      title={name || 'Client Detail'}
       className="client-detail-page"
-      actions={
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/panel/clients')}>
-          Back to Clients
-        </Button>
+      leading={
+        <button type="button" className="dc-back" onClick={() => navigate('/panel/clients')}>
+          <ArrowLeftOutlined /> Clients
+        </button>
       }
+      title={
+        <>
+          <ClientAvatar online={online} size="md" />
+          <span className="client-title-name">{client?.common_name || name || 'Client'}</span>
+        </>
+      }
+      description={statusLine}
     >
-      <Breadcrumb
-        className="client-breadcrumb"
-        items={[{ title: <Link to="/panel/clients">Clients</Link> }, { title: name || '…' }]}
-      />
-
-      {/* Client header */}
-      <section className="dc-card client-head-card">
-        {clientQuery.isPending ? (
-          <Skeleton active avatar paragraph={{ rows: 1 }} />
-        ) : (
-          <div className="client-head">
-            <Avatar
-              shape="square"
-              size={56}
-              className={`client-avatar${online ? ' is-online' : ''}`}
-            >
-              {(name.charAt(0) || '?').toUpperCase()}
-            </Avatar>
-            <div className="client-head-main">
-              <div className="client-name">{client?.common_name || name}</div>
-              <div className="badge-row">
-                {client ? (
-                  <span className={`dc-status ${online ? 'is-online' : 'is-offline'}`}>
-                    {online ? 'Online' : 'Offline'}
-                  </span>
-                ) : (
-                  '—'
-                )}
-                {/* Connection-type badges: how the client is connected right now
-                    (can be both at once). Hidden while offline. */}
-                {online && client?.online_openvpn ? (
-                  <span className="dc-tag dc-tag-ovpn">OVPN</span>
-                ) : null}
-                {online && client?.online_wireguard ? (
-                  <span className="dc-tag dc-tag-wg">WG</span>
-                ) : null}
-              </div>
+      {notFound ? (
+        <section className="dc-card client-missing">
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="This client doesn't exist or has been removed."
+          >
+            <Button onClick={() => navigate('/panel/clients')}>Back to clients</Button>
+          </Empty>
+        </section>
+      ) : (
+        <div className="info-grid">
+          <section className="dc-card info-card">
+            <div className="dc-card-head">Addresses</div>
+            <div className="info-card-body">
+              {clientQuery.isPending ? (
+                <Skeleton active title={false} paragraph={{ rows: 2 }} />
+              ) : (
+                <div className="kv">
+                  <div className="kv-row">
+                    <span className="kv-label">Public IP</span>
+                    <span className={`kv-value${online && client?.real_address ? '' : ' muted'}`}>
+                      {online ? client?.real_address || '—' : '—'}
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">VPN address</span>
+                    <span className={`kv-value${client?.vpn_address ? '' : ' muted'}`}>
+                      {client?.vpn_address || '—'}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        )}
-      </section>
+          </section>
 
-      {/* Connection details */}
-      <div className="info-grid">
-        <section className="dc-card info-card">
-          <div className="dc-card-head">Addresses</div>
-          <div className="info-card-body">
-            {clientQuery.isPending ? (
-              <Skeleton active title={false} paragraph={{ rows: 2 }} />
-            ) : (
-              <div className="kv">
-                <div className="kv-row">
-                  <span className="kv-label">Public IP</span>
-                  <span className={`kv-value${online && client?.real_address ? '' : ' muted'}`}>
-                    {online ? client?.real_address || '—' : '—'}
-                  </span>
+          <section className="dc-card info-card">
+            <div className="dc-card-head">Traffic</div>
+            <div className="info-card-body">
+              {clientQuery.isPending ? (
+                <Skeleton active title={false} paragraph={{ rows: 5 }} />
+              ) : (
+                <div className="kv">
+                  <div className="kv-row">
+                    <span className="kv-label">Total</span>
+                    <span className="kv-value">
+                      {client ? readableOr(client.total_traffic_readable, client.total_traffic) : '—'}
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">Download</span>
+                    <span className="kv-value recv">
+                      {client ? readableOr(client.bytes_received_readable, client.bytes_received) : '—'}
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">Upload</span>
+                    <span className="kv-value sent">
+                      {client ? readableOr(client.bytes_sent_readable, client.bytes_sent) : '—'}
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">Via OpenVPN</span>
+                    <span className="kv-value muted">
+                      {client ? readableOr(client.traffic_openvpn_readable, client.traffic_openvpn) : '—'}
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">Via WireGuard</span>
+                    <span className="kv-value muted">
+                      {client
+                        ? readableOr(client.traffic_wireguard_readable, client.traffic_wireguard)
+                        : '—'}
+                    </span>
+                  </div>
                 </div>
-                <div className="kv-row">
-                  <span className="kv-label">VPN Address</span>
-                  <span className={`kv-value${client?.vpn_address ? '' : ' muted'}`}>
-                    {client?.vpn_address || '—'}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+              )}
+            </div>
+          </section>
 
-        <section className="dc-card info-card">
-          <div className="dc-card-head">Traffic</div>
-          <div className="info-card-body">
-            {clientQuery.isPending ? (
-              <Skeleton active title={false} paragraph={{ rows: 5 }} />
-            ) : (
-              <div className="kv">
-                <div className="kv-row">
-                  <span className="kv-label">Total</span>
-                  <span className="kv-value">
-                    {client ? readableOr(client.total_traffic_readable, client.total_traffic) : '—'}
-                  </span>
+          <section className="dc-card info-card">
+            <div className="dc-card-head">Session</div>
+            <div className="info-card-body">
+              {clientQuery.isPending ? (
+                <Skeleton active title={false} paragraph={{ rows: 1 }} />
+              ) : (
+                <div className="kv">
+                  <div className="kv-row">
+                    <span className="kv-label">{timeLabel}</span>
+                    <span className="kv-value">{timeValue}</span>
+                  </div>
                 </div>
-                <div className="kv-row">
-                  <span className="kv-label">Download</span>
-                  <span className="kv-value recv">
-                    {client ? readableOr(client.bytes_received_readable, client.bytes_received) : '—'}
-                  </span>
-                </div>
-                <div className="kv-row">
-                  <span className="kv-label">Upload</span>
-                  <span className="kv-value sent">
-                    {client ? readableOr(client.bytes_sent_readable, client.bytes_sent) : '—'}
-                  </span>
-                </div>
-                <div className="kv-row">
-                  <span className="kv-label">Via OpenVPN</span>
-                  <span className="kv-value muted">
-                    {client ? readableOr(client.traffic_openvpn_readable, client.traffic_openvpn) : '—'}
-                  </span>
-                </div>
-                <div className="kv-row">
-                  <span className="kv-label">Via WireGuard</span>
-                  <span className="kv-value muted">
-                    {client
-                      ? readableOr(client.traffic_wireguard_readable, client.traffic_wireguard)
-                      : '—'}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="dc-card info-card">
-          <div className="dc-card-head">Session</div>
-          <div className="info-card-body">
-            {clientQuery.isPending ? (
-              <Skeleton active title={false} paragraph={{ rows: 2 }} />
-            ) : (
-              <div className="kv">
-                <div className="kv-row">
-                  <span className="kv-label">{timeLabel}</span>
-                  <span className="kv-value">{timeValue}</span>
-                </div>
-                <div className="kv-row">
-                  <span className="kv-label">Relative</span>
-                  <span className="kv-value muted">{client ? relativeTime(timeEpoch) : '—'}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </PageShell>
   );
 }

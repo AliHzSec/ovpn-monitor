@@ -20,11 +20,12 @@ import { RightOutlined, SearchOutlined } from '@ant-design/icons';
 
 import { get } from '@/api/http';
 import { keys } from '@/api/queryKeys';
+import ClientAvatar from '@/components/ui/ClientAvatar';
 import PageShell from '@/components/ui/PageShell';
 import StatCard from '@/components/ui/StatCard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Client } from '@/models/types';
-import { formatBytes, relativeTime } from '@/utils/format';
+import { formatBytes, relativeTime, relativeTimeShort } from '@/utils/format';
 
 import './ClientsPage.css';
 
@@ -42,9 +43,9 @@ const SORT_TEXT: SortOrder[] = ['ascend', 'descend', 'ascend'];
 const FILTER_LABELS: Record<FilterKey, string> = {
   online: 'Online',
   today: 'Today',
-  week: '7 Days',
-  month: '30 Days',
-  all: 'All Time',
+  week: '7 days',
+  month: '30 days',
+  all: 'All time',
 };
 
 const FILTER_KEYS = Object.keys(FILTER_LABELS) as FilterKey[];
@@ -54,7 +55,7 @@ const EMPTY_TEXT: Record<FilterKey, { title: string; sub: string }> = {
   online: { title: 'No clients online right now', sub: 'Connected clients appear here live' },
   today: { title: 'No client activity today', sub: 'Try a longer period or clear the search' },
   week: { title: 'No client activity in the last 7 days', sub: 'Try a longer period or clear the search' },
-  month: { title: 'No client activity in the last 30 days', sub: 'Try All Time or clear the search' },
+  month: { title: 'No client activity in the last 30 days', sub: 'Try All time or clear the search' },
   all: { title: 'No clients found', sub: 'Try adjusting the search term' },
 };
 
@@ -106,10 +107,10 @@ function ProtoTags({ c }: { c: Client }) {
   );
 }
 
-// `inline` is the phone variant: one line under the name ("connected 5
-// hours ago") instead of the desktop column's two-line stack.
+// `inline` is the phone variant: one compact line under the name
+// ("connected 5h ago") instead of the desktop column's two-line stack.
 function ActivityTime({ c, inline = false }: { c: Client; inline?: boolean }) {
-  const rel = relativeTime(relevantEpoch(c));
+  const rel = (inline ? relativeTimeShort : relativeTime)(relevantEpoch(c));
   const exact = c.online ? c.connected_since : c.last_seen || c.connected_since;
   const kind = <span className="clients-time-kind">{c.online ? 'connected' : 'last seen'}</span>;
   const text = inline ? (
@@ -264,18 +265,18 @@ export function ClientsPage() {
     sortOrder: sortOrderFor('name'),
     render: (_, c) => (
       <span className="clients-cell-name">
-        <span className={`clients-avatar ${c.online ? 'is-online' : 'is-offline'}`} aria-hidden>
-          {(c.common_name.charAt(0) || '?').toUpperCase()}
-        </span>
+        <ClientAvatar online={c.online} />
         <span className="clients-name-stack">
           <span className="clients-name-text">{c.common_name}</span>
           {isMobile ? (
             <>
+              {/* Phones: the time line says "connected…" / "last seen…" and
+                  the avatar tint repeats it, so the status pill is dropped to
+                  keep each row to three short lines. */}
               <span className="clients-name-meta">
-                <StatusPill online={c.online} />
+                <ActivityTime c={c} inline />
                 <ProtoTags c={c} />
               </span>
-              <ActivityTime c={c} inline />
             </>
           ) : null}
         </span>
@@ -342,7 +343,7 @@ export function ClientsPage() {
   return (
     <PageShell title="Clients" className="clients-page">
       <div className="clients-stats-grid">
-        <StatCard title="Clients" value={loaded ? stats.total : '—'}>
+        <StatCard title="Registered" value={loaded ? stats.total : '—'}>
           <div className="clients-stat-rows">
             <div className="clients-stat-row">
               <span className="clients-stat-row-label">
@@ -385,7 +386,7 @@ export function ClientsPage() {
         <StatCard
           title={
             <>
-              Traffic <span className="clients-stat-period">{periodLabel}</span>
+              Traffic <span className="dc-period">{periodLabel}</span>
             </>
           }
           value={loaded ? formatBytes(stats.traffic) : '—'}
@@ -426,7 +427,8 @@ export function ClientsPage() {
           className="clients-search"
           allowClear
           prefix={<SearchOutlined className="clients-search-icon" />}
-          placeholder="Search client..."
+          placeholder="Search clients"
+          aria-label="Search clients"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -488,10 +490,7 @@ export function ClientsPage() {
         )}
       </section>
 
-      <div className="clients-footer">
-        <span>VPN Client Monitor</span>
-        <span>{loaded ? footerCount : 'Loading...'}</span>
-      </div>
+      <div className="clients-footer">{loaded ? footerCount : 'Loading…'}</div>
     </PageShell>
   );
 }

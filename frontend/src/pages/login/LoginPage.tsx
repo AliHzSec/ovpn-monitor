@@ -34,7 +34,7 @@ export function LoginPage() {
       if (err instanceof HttpError && err.status === 401) {
         setError('Invalid username or password');
       } else {
-        setError('Login request failed — is the server running?');
+        setError("Couldn't reach the server. Check that the panel is running, then try again.");
       }
     } finally {
       setSubmitting(false);
@@ -49,10 +49,8 @@ export function LoginPage() {
             <span className="login-brand-dot" />
             <span className="login-brand-text">Server Monitor</span>
           </div>
-          <h1 className="login-title">
-            <span className="login-hello-dim">→ </span>Sign in
-          </h1>
-          <div className="login-subtitle">Enter your credentials to continue</div>
+          <h1 className="login-title">Sign in</h1>
+          <div className="login-subtitle">Use the administrator account set in the panel settings.</div>
         </div>
 
         {error ? (
@@ -119,12 +117,12 @@ export function LoginPage() {
               icon={<LoginOutlined />}
               block
             >
-              Log In
+              Sign in
             </Button>
           </div>
         </Form>
 
-        <div className="login-footer">Monitoring — Restricted Access</div>
+        <div className="login-footer">Administrator access only</div>
       </div>
     </div>
   );

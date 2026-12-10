@@ -1,7 +1,7 @@
 /* AppSidebar.css — reskinned after the designer's mock (VPN Monitor.dc.html):
-   200px rail on the page background with a hairline right border, dot markers
-   instead of icons, flat hover/active surfaces and a plain-text logout at the
-   bottom. Collapse/pin and the mobile drawer are kept. antd CSS variables use
+   rail on the page background with a hairline right border, line icons on
+   top-level items (dots on settings sub-items), flat hover/active surfaces
+   and a logout at the bottom. Collapse/pin and the mobile drawer are kept. antd CSS variables use
    the 'ovpn' cssVar key (see src/theme.tsx). */
 
 .ant-sidebar {
@@ -113,10 +113,19 @@
   color: var(--text-secondary);
 }
 
-.ant-sidebar .ant-menu-inline-collapsed .ant-menu-item,
-.ant-sidebar .ant-menu-inline-collapsed .ant-menu-submenu-title {
-  padding: 13px 0;
+/* Collapsed rail: each item fills the rail's inner width and centers its
+   icon (antd sizes collapsed items to a fixed calc() width, left-aligned). */
+.ant-sidebar .ant-menu-inline-collapsed > .ant-menu-item,
+.ant-sidebar .ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
+  display: flex;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  padding: 13px 0 !important;
+}
+
+.ant-sidebar .ant-menu-inline-collapsed .ant-menu-title-content {
+  display: none;
 }
 
 .sb-dot {
@@ -136,6 +145,35 @@
   align-items: center;
   min-width: 7px;
   font-size: 0;
+}
+
+/* Top-level icons: antd stamps .ant-menu-item-icon onto the icon itself, and
+   the dot rule above zeroes its font-size, so restore it here. */
+.ant-sidebar .sider-nav .ant-menu-item-icon.sb-icon,
+.ant-sidebar .sider-utility .ant-menu-item-icon.sb-icon,
+.ant-drawer .drawer-menu .ant-menu-item-icon.sb-icon {
+  font-size: var(--icon-md);
+  min-width: var(--icon-md);
+  color: var(--text-tertiary);
+  transition: color 0.15s;
+}
+
+.ant-sidebar .ant-menu-item-selected .sb-icon,
+.ant-drawer .ant-menu-item-selected .sb-icon,
+.ant-sidebar .ant-menu-submenu-selected > .ant-menu-submenu-title .sb-icon,
+.ant-drawer .ant-menu-submenu-selected > .ant-menu-submenu-title .sb-icon {
+  color: var(--dc-blue) !important;
+}
+
+.ant-sidebar .ant-menu-item:hover .sb-icon,
+.ant-sidebar .ant-menu-submenu-title:hover .sb-icon,
+.ant-drawer .ant-menu-item:hover .sb-icon {
+  color: var(--text);
+}
+
+.ant-sidebar .sb-logout:hover .sb-icon,
+.ant-drawer .sb-logout:hover .sb-icon {
+  color: var(--color-error) !important;
 }
 
 .sb-label {
@@ -243,12 +281,6 @@
   font-size: var(--fs-sm);
 }
 
-/* The mock's logout has no marker; the dot only keeps collapsed-rail layout. */
-.sider-utility .sb-dot,
-.drawer-utility .sb-dot {
-  visibility: hidden;
-}
-
 .ant-sidebar .sider-utility .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover,
 .ant-drawer .drawer-utility .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover {
   background-color: transparent !important;
@@ -305,23 +337,31 @@
 
 /* — mobile drawer — */
 
-.drawer-handle {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 1100;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  border: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  cursor: pointer;
+.mobile-bar {
   display: none;
+}
+
+.drawer-handle {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
+  border: 1px solid var(--dc-btn-border);
+  border-radius: var(--radius-ctl);
+  background: transparent;
+  color: var(--text-secondary);
   font-size: var(--icon-md);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.drawer-handle:hover {
+  background: var(--dc-hover);
+  color: var(--text);
 }
 
 .drawer-header {
@@ -362,8 +402,19 @@
 }
 
 @media (max-width: 768px) {
-  .drawer-handle {
-    display: inline-flex;
+  .mobile-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--mobile-bar-h);
+    padding: 0 var(--content-pad);
+    background: color-mix(in srgb, var(--bg-page) 88%, transparent);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--dc-line);
   }
 
   .ant-sidebar > .ant-layout-sider .ant-layout-sider-children {

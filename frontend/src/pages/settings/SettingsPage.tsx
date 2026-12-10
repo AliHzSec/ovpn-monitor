@@ -65,6 +65,8 @@ interface SettingsSection {
   key: string;
   title: string;
   note: string;
+  /** Heading of the form card: what the fields are, not the section name. */
+  group: string;
   schema:
     | typeof generalSchema
     | typeof openvpnSchema
@@ -77,30 +79,31 @@ const SECTIONS: Record<string, SettingsSection> = {
     key: 'general',
     title: 'General',
     note: 'Panel address, administrator credentials and refresh cadence.',
+    group: 'Panel access',
     schema: generalSchema,
     fields: [
       {
         name: 'addr',
-        label: 'Listening Address',
+        label: 'Listening address',
         placeholder: '0.0.0.0:80',
-        warning: 'Changing this restarts the service',
+        warning: 'Changing this restarts the panel',
       },
       {
         name: 'admin_user',
-        label: 'Admin Username',
+        label: 'Admin username',
         placeholder: 'admin',
         autoComplete: 'username',
       },
       {
         name: 'admin_pass',
-        label: 'Admin Password',
+        label: 'Admin password',
         placeholder: 'Leave empty to keep the current password',
         password: true,
         autoComplete: 'new-password',
       },
       {
         name: 'poll_interval',
-        label: 'Poll Interval',
+        label: 'Poll interval',
         placeholder: '10s',
         description: 'Status refresh cadence for OpenVPN and WireGuard',
       },
@@ -110,26 +113,27 @@ const SECTIONS: Record<string, SettingsSection> = {
     key: 'openvpn',
     title: 'OpenVPN',
     note: 'Where the panel reads OpenVPN status, certificates and client IPs.',
+    group: 'File locations',
     schema: openvpnSchema,
     fields: [
       {
         name: 'openvpn_status_log',
-        label: 'Status Log Path',
+        label: 'Status log path',
         placeholder: '/var/log/openvpn/status.log',
       },
       {
         name: 'openvpn_cert_dir',
-        label: 'Certificate Directory',
+        label: 'Certificate directory',
         placeholder: '/etc/openvpn/server/easy-rsa/pki/issued',
       },
       {
         name: 'openvpn_ipp_file',
-        label: 'IPP File Path',
+        label: 'IPP file path',
         placeholder: '/etc/openvpn/server/ipp.txt',
       },
       {
         name: 'openvpn_server_config',
-        label: 'Server Config File',
+        label: 'Server config file',
         placeholder: '/etc/openvpn/server/server.conf',
       },
     ],
@@ -138,18 +142,19 @@ const SECTIONS: Record<string, SettingsSection> = {
     key: 'wireguard',
     title: 'WireGuard',
     note: 'Peer configuration and the interface the poller reads counters from.',
+    group: 'Interface',
     schema: wireguardSchema,
     fields: [
       {
         name: 'wireguard_conf',
-        label: 'Config File',
+        label: 'Config file',
         placeholder: '/etc/wireguard/wg0.conf',
         description: 'Empty disables WireGuard monitoring',
       },
       { name: 'wireguard_interface', label: 'Interface', placeholder: 'wg0' },
       {
         name: 'wireguard_handshake_timeout',
-        label: 'Handshake Timeout',
+        label: 'Handshake timeout',
         placeholder: '180s',
         description: 'How long after the last handshake a peer counts as online',
       },
@@ -218,21 +223,21 @@ export function SettingsPage() {
         });
         return;
       }
-      setFlash({ type: 'success', message: `${section.title} settings saved successfully.` });
+      setFlash({ type: 'success', message: `${section.title} settings saved.` });
       // The password was consumed by the save; clear the write-only field.
       reset({ ...settingsQuery.data, admin_pass: '' });
       queryClient.invalidateQueries({ queryKey: keys.settings(section.key) });
     },
     onError: () => {
-      setFlash({ type: 'error', message: 'Failed to save settings.' });
+      setFlash({ type: 'error', message: 'Settings weren\'t saved. Check that the panel is running, then try again.' });
     },
   });
 
   if (!section) {
     return (
-      <PageShell title="Panel Settings" className="settings-page">
+      <PageShell title="Settings" className="settings-page">
         <section className="dc-card settings-card">
-          <Empty description="Unknown settings section (404)" />
+          <Empty description="This settings section doesn't exist. Pick one from the sidebar." />
         </section>
       </PageShell>
     );
@@ -243,7 +248,11 @@ export function SettingsPage() {
   const restarting = flash?.type === 'warning';
 
   return (
-    <PageShell title={`Panel Settings — ${section.title}`} className="settings-page">
+    <PageShell
+      title={`${section.title} settings`}
+      description={section.note}
+      className="settings-page"
+    >
       {flash ? (
         <Alert
           type={flash.type}
@@ -253,20 +262,16 @@ export function SettingsPage() {
         />
       ) : null}
 
-      <div className="settings-section-head">
-        <div className="settings-section-head-note">{section.note}</div>
-      </div>
-
       {settingsQuery.isLoading ? (
         <div className="settings-loading">
           <Spin />
         </div>
       ) : settingsQuery.isError ? (
-        <Alert type="error" message="Failed to load settings." showIcon />
+        <Alert type="error" message="Settings couldn't be loaded. Reload the page to try again." showIcon />
       ) : (
         <form onSubmit={handleSubmit((values) => saveMutation.mutate(values))}>
           <section className="dc-card settings-card">
-            <div className="dc-card-head">{section.title}</div>
+            <div className="dc-card-head">{section.group}</div>
             {section.fields.map((field) => (
               <div className="settings-field-row" key={field.name}>
                 <div className="settings-field-label-wrap">
@@ -310,21 +315,20 @@ export function SettingsPage() {
                 </div>
               </div>
             ))}
+            <div className="settings-form-footer">
+              <span className="settings-form-footer-note">
+                Changes take effect after the panel restarts.
+              </span>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={saveMutation.isPending}
+                disabled={restarting}
+              >
+                Save changes
+              </Button>
+            </div>
           </section>
-
-          <div className="settings-form-footer">
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={saveMutation.isPending}
-              disabled={restarting}
-            >
-              Save Settings
-            </Button>
-            <span className="settings-form-footer-note">
-              These settings apply after a service restart.
-            </span>
-          </div>
         </form>
       )}
 

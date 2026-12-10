@@ -39,36 +39,6 @@
   flex: none;
 }
 
-/* Same "live · clock" treatment as the overview's top row. */
-.portal-live-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
-
-.portal-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-success);
-  flex: none;
-}
-
-.portal-topbar-right {
-  width: 120px;
-  flex: none;
-}
-
-@media (max-width: 600px) {
-  .portal-topbar-right {
-    display: none;
-  }
-}
-
 /* ── MAIN ── */
 
 .portal-main {
@@ -90,21 +60,6 @@
   text-align: center;
   gap: 8px;
   padding: 8px 0 4px;
-}
-
-.portal-hero-avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--dc-selected);
-  border: 1px solid var(--dc-line);
-  color: var(--dc-value);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xl);
-  font-weight: 600;
 }
 
 .portal-hero-name {
@@ -173,13 +128,6 @@
   color: var(--text-tertiary);
 }
 
-.portal-title-dot {
-  width: var(--dot-sm);
-  height: var(--dot-sm);
-  border-radius: 50%;
-  flex: none;
-}
-
 .portal-stat-rows {
   display: flex;
   flex-direction: column;
@@ -241,12 +189,3 @@
 
 /* ── FOOTER ── */
 
-.portal-footer {
-  margin-top: auto;
-  padding: 16px var(--content-pad);
-  border-top: 1px solid var(--dc-line);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--dc-faint);
-  text-align: center;
-}

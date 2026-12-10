@@ -59,12 +59,6 @@
   margin: 0 0 4px;
 }
 
-.login-hello-dim {
-  font-family: var(--font-mono);
-  color: var(--dc-ghost);
-  font-weight: 400;
-}
-
 .login-subtitle {
   font-size: var(--fs-base);
   color: var(--text-tertiary);
@@ -102,11 +96,9 @@
 .login-label {
   display: block;
   margin-bottom: 7px;
-  font-size: var(--fs-micro);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .login-field .ant-input-affix-wrapper {
@@ -136,7 +128,6 @@
   margin-top: 20px;
   padding-top: 14px;
   border-top: 1px solid var(--dc-hairline);
-  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--dc-faint);
   text-align: center;

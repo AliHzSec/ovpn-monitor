@@ -89,26 +89,32 @@ export default function ServicePanelCard({ service, title }: ServicePanelCardPro
         </div>
         {running ? (
           <div className="ovp-svc-actions">
-            <div
-              className={`ovp-svc-btn ovp-svc-btn-restart${pending ? ' ovp-svc-btn-pending' : ''}`}
-              onClick={pending ? undefined : () => confirmAction('restart')}
+            <button
+              type="button"
+              className="ovp-svc-btn ovp-svc-btn-restart"
+              disabled={pending}
+              onClick={() => confirmAction('restart')}
             >
               {pendingAction === 'restart' ? 'Restarting…' : 'Restart'}
-            </div>
-            <div
-              className={`ovp-svc-btn ovp-svc-btn-stop${pending ? ' ovp-svc-btn-pending' : ''}`}
-              onClick={pending ? undefined : () => confirmAction('stop')}
+            </button>
+            <button
+              type="button"
+              className="ovp-svc-btn ovp-svc-btn-stop"
+              disabled={pending}
+              onClick={() => confirmAction('stop')}
             >
               {pendingAction === 'stop' ? 'Stopping…' : 'Stop'}
-            </div>
+            </button>
           </div>
         ) : (
-          <div
-            className={`ovp-svc-btn ovp-svc-btn-start${pending ? ' ovp-svc-btn-pending' : ''}`}
-            onClick={pending ? undefined : () => confirmAction('start')}
+          <button
+            type="button"
+            className="ovp-svc-btn ovp-svc-btn-start"
+            disabled={pending}
+            onClick={() => confirmAction('start')}
           >
             {pendingAction === 'start' ? 'Starting…' : 'Start'}
-          </div>
+          </button>
         )}
       </div>
     </section>

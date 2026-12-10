@@ -11,29 +11,6 @@
   gap: var(--grid-gap);
 }
 
-/* — live clock — */
-
-.ovp-live {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding-bottom: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
-
-.ovp-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 22%, transparent);
-  flex: none;
-}
-
 /* — vitals: arc gauges — */
 
 .ovp-vitals {
@@ -519,6 +496,9 @@
 }
 
 .ovp-svc-btn {
+  width: 100%;
+  background: transparent;
+  font-family: inherit;
   text-align: center;
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -537,7 +517,7 @@
   color: var(--dc-value);
 }
 
-.ovp-svc-btn-restart:hover {
+.ovp-svc-btn-restart:not(:disabled):hover {
   border-color: var(--dc-btn-hover-border);
   background: var(--dc-btn-hover-bg);
 }
@@ -546,7 +526,7 @@
   color: var(--text-secondary);
 }
 
-.ovp-svc-btn-stop:hover {
+.ovp-svc-btn-stop:not(:disabled):hover {
   border-color: var(--dc-danger-border);
   color: var(--color-error);
 }
@@ -557,15 +537,14 @@
   background: var(--dc-start-bg);
 }
 
-.ovp-svc-btn-start:hover {
+.ovp-svc-btn-start:not(:disabled):hover {
   border-color: var(--dc-start-hover-border);
   background: var(--dc-start-hover-bg);
 }
 
-.ovp-svc-btn-pending {
+.ovp-svc-btn:disabled {
   opacity: 0.55;
   cursor: default;
-  pointer-events: none;
 }
 
 /* — system info — */

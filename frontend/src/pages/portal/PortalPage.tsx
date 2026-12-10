@@ -4,7 +4,9 @@ import { Segmented } from 'antd';
 
 import { get } from '@/api/http';
 import type { Client } from '@/models/types';
+import ClientAvatar from '@/components/ui/ClientAvatar';
 import CopyText from '@/components/ui/CopyText';
+import PageStatus from '@/components/ui/PageStatus';
 import { formatBytes } from '@/utils/format';
 
 import './PortalPage.css';
@@ -54,9 +56,9 @@ type ClientStats = Pick<
 
 const FILTERS = [
   { value: 'today', label: 'Today' },
-  { value: 'week', label: '7 Days' },
-  { value: 'month', label: '30 Days' },
-  { value: 'all', label: 'All Time' },
+  { value: 'week', label: '7 days' },
+  { value: 'month', label: '30 days' },
+  { value: 'all', label: 'All time' },
 ] as const;
 
 type FilterValue = (typeof FILTERS)[number]['value'];
@@ -114,15 +116,6 @@ export function PortalPage() {
 
   const filterLabel = FILTERS.find((f) => f.value === filter)?.label ?? 'Today';
 
-  const liveText = usageQuery.dataUpdatedAt
-    ? `Updated ${new Date(usageQuery.dataUpdatedAt).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      })}`
-    : 'Loading...';
-
-  const initial = portal.common_name ? portal.common_name.charAt(0).toUpperCase() : '?';
 
   return (
     <div className="portal-page">
@@ -132,19 +125,13 @@ export function PortalPage() {
           <span className="portal-logo-dot" />
           Server Monitor
         </div>
-        <div className="portal-topbar-center">
-          <div className="portal-live-badge">
-            <span className="portal-live-dot" />
-            <span>{liveText}</span>
-          </div>
-        </div>
-        <div className="portal-topbar-right" />
+        <PageStatus updatedAt={usageQuery.dataUpdatedAt} stale={usageQuery.isError} />
       </header>
 
       <main className="portal-main">
         {/* Hero */}
         <div className="portal-hero">
-          <div className="portal-hero-avatar">{initial}</div>
+          <ClientAvatar online={portal.online} size="lg" />
           <div className="portal-hero-name">{portal.common_name || EMPTY}</div>
           <div className="portal-hero-ip">
             {portal.vpn_address ? <CopyText text={portal.vpn_address} /> : EMPTY}
@@ -156,10 +143,10 @@ export function PortalPage() {
           </div>
           {portal.online ? (
             <div className="portal-hero-time connected">
-              Connected since: {portal.connected_since}
+              Connected since {portal.connected_since}
             </div>
           ) : portal.last_seen ? (
-            <div className="portal-hero-time last-seen">Last seen: {portal.last_seen}</div>
+            <div className="portal-hero-time last-seen">Last seen {portal.last_seen}</div>
           ) : null}
           <div className="portal-hero-divider" />
         </div>
@@ -177,8 +164,7 @@ export function PortalPage() {
         <div className="portal-stats-grid">
           <section className="portal-stat-card c-usage">
             <div className="portal-stat-card-title">
-              <span className="portal-title-dot" style={{ background: 'var(--color-primary)' }} />
-              Usage — {filterLabel}
+              Usage <span className="dc-period">{filterLabel}</span>
             </div>
             <div className="portal-stat-rows">
               <StatRow
@@ -204,8 +190,7 @@ export function PortalPage() {
 
           <section className="portal-stat-card c-alltime">
             <div className="portal-stat-card-title">
-              <span className="portal-title-dot" style={{ background: 'var(--color-success)' }} />
-              All Time
+              All time
             </div>
             <div className="portal-stat-rows">
               <StatRow
@@ -233,15 +218,7 @@ export function PortalPage() {
             </div>
           </section>
         </div>
-
       </main>
-
-      {/* FOOTER */}
-      <footer className="portal-footer">
-        <span>
-          Your IP: {portal.vpn_address ? <CopyText text={portal.vpn_address} /> : EMPTY}
-        </span>
-      </footer>
     </div>
   );
 }

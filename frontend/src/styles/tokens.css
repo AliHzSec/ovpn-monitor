@@ -72,6 +72,7 @@
     /* ── LAYOUT ────────────────────────────────────────────────────────── */
     --sidebar-width: 220px;
     --topbar-h: 56px;
+    --mobile-bar-h: 56px;
     /* Page gutter: 14px on phones → 32px on large desktops. */
     --content-pad: clamp(14px, 6.6px + 1.9vw, 32px);
     /* Content stops growing past this so ultra-wide screens don't stretch

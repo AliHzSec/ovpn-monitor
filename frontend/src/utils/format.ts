@@ -55,3 +55,17 @@ export function relativeTime(epochSeconds: number): string {
   if (remMinutes > 0) parts.push(`${remMinutes} minute${remMinutes === 1 ? '' : 's'}`);
   return `${parts.join(' ')} ago`;
 }
+
+// Compact form of relativeTime for tight layouts (phone table rows):
+// "just now", "5m ago", "1h 30m ago", "7d 2h ago".
+export function relativeTimeShort(epochSeconds: number): string {
+  if (!Number.isFinite(epochSeconds) || epochSeconds <= 0) return 'never';
+  const diff = Math.floor(Date.now() / 1000) - epochSeconds;
+  if (diff < 60) return 'just now';
+  const minutes = Math.floor(diff / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h${minutes % 60 ? ` ${minutes % 60}m` : ''} ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d${hours % 24 ? ` ${hours % 24}h` : ''} ago`;
+}

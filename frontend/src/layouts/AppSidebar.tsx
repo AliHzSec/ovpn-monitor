@@ -5,9 +5,14 @@ import { Drawer, Layout, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import {
   CloseOutlined,
+  DashboardOutlined,
+  FileTextOutlined,
+  LogoutOutlined,
   MenuOutlined,
   PushpinFilled,
   PushpinOutlined,
+  SettingOutlined,
+  TeamOutlined,
 } from '@ant-design/icons';
 
 import { useServerStats } from '@/api/queries/useServerStats';
@@ -34,7 +39,8 @@ function saveSidebarPinned(pinned: boolean) {
   } catch {}
 }
 
-// Nav marker per the designer's mock: a small dot, blue on the active item.
+// Settings sub-items keep the designer's small dot marker (blue when active);
+// top-level items carry an icon so the collapsed rail stays readable.
 function navDot() {
   return <span className="sb-dot" />;
 }
@@ -110,10 +116,10 @@ export default function AppSidebar() {
   ];
 
   const navItems: MenuProps['items'] = [
-    { key: '/panel', icon: navDot(), label: 'Overview', title: '' },
+    { key: '/panel', icon: <DashboardOutlined className="sb-icon" />, label: 'Overview', title: '' },
     {
       key: '/panel/clients',
-      icon: navDot(),
+      icon: <TeamOutlined className="sb-icon" />,
       label: (
         <span className="sb-label">
           Clients
@@ -122,17 +128,28 @@ export default function AppSidebar() {
       ),
       title: '',
     },
-    { key: '/panel/logs', icon: navDot(), label: 'Service Logs', title: '' },
+    {
+      key: '/panel/logs',
+      icon: <FileTextOutlined className="sb-icon" />,
+      label: 'Service logs',
+      title: '',
+    },
     {
       key: '/settings',
-      icon: navDot(),
-      label: 'Panel Settings',
+      icon: <SettingOutlined className="sb-icon" />,
+      label: 'Settings',
       children: settingsChildren,
     },
   ];
 
   const utilItems: MenuProps['items'] = [
-    { key: LOGOUT_PATH, icon: navDot(), label: 'Log out', title: '', className: 'sb-logout' },
+    {
+      key: LOGOUT_PATH,
+      icon: <LogoutOutlined className="sb-icon" />,
+      label: 'Log out',
+      title: '',
+      className: 'sb-logout',
+    },
   ];
 
   return (
@@ -243,16 +260,22 @@ export default function AppSidebar() {
         />
       </Drawer>
 
-      {!drawerOpen && (
+      {/* Phones: a slim top bar replaces the rail (see AppSidebar.css). */}
+      <div className="mobile-bar">
         <button
           className="drawer-handle"
           type="button"
           aria-label="Open menu"
+          aria-expanded={drawerOpen}
           onClick={() => setDrawerOpen(true)}
         >
           <MenuOutlined />
         </button>
-      )}
+        <div className="brand-block">
+          <span className="brand-dot" />
+          <span className="drawer-brand">Server Monitor</span>
+        </div>
+      </div>
     </div>
   );
 }
