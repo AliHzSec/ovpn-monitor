@@ -8,13 +8,15 @@
    'ovpn') so they flip with the ConfigProvider algorithm automatically.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+/* ABeeZee (regular + italic) is loaded with <link> tags in each HTML entry
+   (index.html, login.html, portal.html). It is the only typeface in the app:
+   body copy, numbers, code and brand all use it. */
 
 :root {
     /* ── TYPOGRAPHY ────────────────────────────────────────────────────── */
-    --font-sans: "IBM Plex Sans", -apple-system, system-ui, "Segoe UI", sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-    --font-brand: "IBM Plex Mono", ui-monospace, monospace;
+    --font-sans: "ABeeZee", sans-serif;
+    --font-mono: "ABeeZee", sans-serif;
+    --font-brand: "ABeeZee", sans-serif;
 
     /* Fluid type scale. Every step interpolates linearly between a phone
        viewport (390px → the first value) and a large desktop (1600px → the
@@ -22,19 +24,19 @@
        the mock's 10–12px. Nothing in the app may set a raw px font-size;
        pick the nearest step here instead.
 
-         micro    uppercase kickers, card heads, table headers   11.5 → 12.5
-         xs       captions, footers, chart ticks, units          12   → 13.5
-         sm       secondary values, row labels, badges           13   → 14.5
-         base     body copy, table cells, nav, inputs            14   → 15.5
+         micro    uppercase kickers, card heads, table headers   13   → 14
+         xs       captions, footers, chart ticks, units          13.5 → 15
+         sm       secondary values, row labels, badges           14.5 → 16
+         base     body copy, table cells, nav, inputs            15   → 16.5
          md       emphasized values, entity names                15   → 17
          lg       readouts inside cards                          16.5 → 19
          xl       page titles                                    20   → 24
          display  headline numbers                               26–46 → 34–68 */
-    --fs-micro: clamp(11.5px, 11.18px + 0.0826vw, 12.5px);
-    --fs-xs: clamp(12px, 11.52px + 0.124vw, 13.5px);
-    --fs-sm: clamp(13px, 12.52px + 0.124vw, 14.5px);
-    --fs-base: clamp(14px, 13.52px + 0.124vw, 15.5px);
-    --fs-md: clamp(15px, 14.36px + 0.165vw, 17px);
+    --fs-micro: clamp(13px, 12.68px + 0.0826vw, 14px);
+    --fs-xs: clamp(13.5px, 13.02px + 0.124vw, 15px);
+    --fs-sm: clamp(14.5px, 14.02px + 0.124vw, 16px);
+    --fs-base: clamp(15px, 14.52px + 0.124vw, 16.5px);
+    --fs-md: clamp(16px, 15.36px + 0.165vw, 18px);
     --fs-lg: clamp(16.5px, 15.69px + 0.207vw, 19px);
     --fs-xl: clamp(20px, 18.71px + 0.331vw, 24px);
     --fs-display-sm: clamp(26px, 23.42px + 0.661vw, 34px);
@@ -53,8 +55,9 @@
 
     --lh-body: 1.5;
     --lh-tight: 1.25;
-    /* Uppercase micro labels need tracking; 0.08em reads cleanly at 12px. */
-    --ls-label: 0.08em;
+    /* Uppercase micro labels need some tracking; ABeeZee is already wide, so
+       0.05em is enough at 13–14px. */
+    --ls-label: 0.05em;
 
     /* Icon / status-marker sizes, scaled alongside the type. */
     --icon-sm: clamp(13px, 12.5px + 0.12vw, 15px);
@@ -296,6 +299,19 @@ html {
        clip (not hidden) avoids creating a scroll container, so position:sticky
        on the topbar keeps working. */
     overflow-x: clip;
+}
+
+/* ABeeZee helper classes (the family ships one weight, 400, upright + italic). */
+.abeezee-regular {
+    font-family: "ABeeZee", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.abeezee-regular-italic {
+    font-family: "ABeeZee", sans-serif;
+    font-weight: 400;
+    font-style: italic;
 }
 
 body {

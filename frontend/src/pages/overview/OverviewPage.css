@@ -127,7 +127,7 @@
 }
 
 .ovp-gauge-status {
-  font-size: max(11px, min(13px, 7.5cqw));
+  font-size: max(12.5px, min(14px, 7.5cqw));
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;

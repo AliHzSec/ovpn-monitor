@@ -52,7 +52,7 @@
   font-weight: 500;
 }
 
-/* Numeric values are always IBM Plex Mono. */
+/* Numeric values: kept as a hook, now ABeeZee like everything else. */
 .dc-mono {
   font-family: var(--font-mono);
 }

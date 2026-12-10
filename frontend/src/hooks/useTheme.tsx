@@ -47,8 +47,8 @@ const DARK_TOKENS = {
   colorTextDescription: '#69727c',
   colorBorder: '#1f2429',
   colorBorderSecondary: '#1a1f24',
-  fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
-  fontFamilyCode: "'IBM Plex Mono', ui-monospace, monospace",
+  fontFamily: "'ABeeZee', sans-serif",
+  fontFamilyCode: "'ABeeZee', sans-serif",
 };
 const DARK_LAYOUT_TOKENS = {
   bodyBg: '#0b0d0f',
@@ -96,7 +96,7 @@ const DARK_TOOLTIP_TOKENS = {
 };
 const STATISTIC_TOKENS = {
   contentFontSize: 19,
-  titleFontSize: 12,
+  titleFontSize: 14,
 };
 const LIGHT_CONTRAST_TOKENS = {
   colorTextDescription: 'rgba(0, 0, 0, 0.58)',
@@ -112,8 +112,8 @@ const LIGHT_BUTTON_TOKENS = {
   colorPrimaryActive: '#073ea8',
 };
 const FONT_TOKENS = {
-  fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
-  fontFamilyCode: "'IBM Plex Mono', ui-monospace, monospace",
+  fontFamily: "'ABeeZee', sans-serif",
+  fontFamilyCode: "'ABeeZee', sans-serif",
 };
 // Base size + control heights for both modes. antd's 14px/32px defaults sat
 // under the panel's fluid type scale (styles/tokens.css); 15px with 36px

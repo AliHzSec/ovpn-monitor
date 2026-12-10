@@ -30,13 +30,13 @@
   background: var(--bg-elevated);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .sparkline-tooltip .spk-tt-label {
   margin-bottom: 4px;
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: var(--fs-micro);
 }
 
 .sparkline-tooltip .spk-tt-row {
@@ -73,7 +73,7 @@
   background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
   border: 1px solid var(--border-secondary);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 16px;
   pointer-events: none;
@@ -98,7 +98,7 @@
   background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
   border: 1px solid var(--border-secondary);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 16px;
   pointer-events: none;
