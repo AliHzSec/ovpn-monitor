@@ -12,25 +12,6 @@
   background: var(--bg-page);
 }
 
-.login-theme-toggle.ant-btn {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  width: 38px;
-  height: 38px;
-  background: transparent;
-  border: 1px solid var(--dc-btn-border);
-  border-radius: 6px;
-  color: var(--text-tertiary);
-  box-shadow: none;
-}
-
-.login-theme-toggle.ant-btn:hover {
-  background: var(--dc-btn-hover-bg);
-  border-color: var(--dc-btn-hover-border);
-  color: var(--text);
-}
-
 .login-card {
   width: 100%;
   max-width: 420px;

@@ -71,6 +71,23 @@ export interface ServiceActionResult {
   error?: string;
 }
 
+// GET /api/service/{name}/logs — systemd journal tail of a VPN service unit.
+export type LogService = 'openvpn' | 'wireguard';
+// Level filter, passed to journalctl -p ('' = all levels).
+export type LogLevel = '' | 'warning' | 'err';
+
+export interface LogEntry {
+  time: number; // unix milliseconds
+  priority: number; // syslog level: 0 emerg … 3 err, 4 warning … 7 debug
+  ident: string; // SYSLOG_IDENTIFIER, e.g. "openvpn", "wg-quick"
+  message: string;
+}
+
+export interface ServiceLogs {
+  unit: string;
+  entries: LogEntry[];
+}
+
 // GET /api/settings/{service}/ipv6 response. "unknown" means the config file's
 // IPv6 markers are missing or inconsistent and need manual attention.
 export type IPv6State = 'enabled' | 'disabled' | 'unknown';

@@ -46,13 +46,16 @@ func CutoffFor(filter string) (cutoff, kind string) {
 		return now.AddDate(0, 0, -7).Format("2006-01-02 15:04:05"), "week"
 	case "month":
 		return now.AddDate(0, -1, 0).Format("2006-01-02 15:04:05"), "month"
+	case "current":
+		// Live sessions only: no timestamp bound, the JOIN keeps open sessions.
+		return "", "current"
 	default:
 		return "", ""
 	}
 }
 
 // joinCondition returns the session LEFT JOIN predicate for a filter kind.
-// Both bounded kinds bind the cutoff timestamp twice. The returned fragment is
+// The bounded kinds bind the cutoff timestamp twice; "current" binds nothing. The returned fragment is
 // a fixed internal constant (no user input), so concatenating it is injection-safe.
 func joinCondition(kind string) string {
 	switch kind {
@@ -67,6 +70,10 @@ func joinCondition(kind string) string {
 		// sessions that began before the window, whose full cumulative bytes
 		// (potentially weeks of history) would otherwise be counted.
 		return ` AND (s.connected_since >= ? OR (s.disconnected_at IS NOT NULL AND s.disconnected_at >= ?))`
+	case "current":
+		// Current usage: only still-open sessions (OpenVPN and WireGuard), i.e.
+		// the traffic of the connection(s) the client is on right now.
+		return ` AND s.disconnected_at IS NULL`
 	default:
 		return ""
 	}

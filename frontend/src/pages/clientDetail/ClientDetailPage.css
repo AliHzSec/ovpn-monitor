@@ -1,6 +1,6 @@
 /* ClientDetailPage.css — client detail page in the dc design language (see
    styles/dc.css for the shared card skin). Colors come from the
-   body.light/body.dark custom properties in styles/tokens.css. */
+   custom properties in styles/tokens.css. */
 
 .client-detail-page .client-breadcrumb {
   font-size: var(--fs-sm);

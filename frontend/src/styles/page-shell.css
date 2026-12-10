@@ -2,8 +2,7 @@
    (overview-page, clients-page, …) mark the page body for card styling; the
    layout chrome (content padding, mobile drawer-handle clearance) hangs off
    .panel-shell, which wraps every panel page in layouts/PanelLayout.tsx.
-   Colors come from the body.light/body.dark custom properties in tokens.css,
-   so pages flip with the theme. */
+   Colors come from the custom properties in tokens.css. */
 
 .panel-shell {
   min-height: 100vh;

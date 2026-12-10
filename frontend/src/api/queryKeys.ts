@@ -6,4 +6,6 @@ export const keys = {
   clientStats: (filter: string) => ['clientStats', filter] as const,
   settings: (section: string) => ['settings', section] as const,
   ipv6: (service: string) => ['ipv6', service] as const,
+  serviceLogs: (service: string, lines: number, level: string) =>
+    ['serviceLogs', service, lines, level] as const,
 };

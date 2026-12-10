@@ -1,7 +1,7 @@
 /* ClientsPage.css — Clients page in the dc design language (see
    styles/dc.css for the shared card/table skin, the .dc-status pill and the
-   .dc-tag protocol chips). Colors come from the body.light/body.dark custom
-   properties in styles/tokens.css, sizes from its fluid --fs-* scale. */
+   .dc-tag protocol chips). Colors come from the custom properties in
+   styles/tokens.css, sizes from its fluid --fs-* scale. */
 
 .clients-stats-grid {
   display: grid;

@@ -1,0 +1,172 @@
+/* LogsPage.css — service journal viewer in the dc design language (see
+   styles/dc.css). Colors come from the custom properties in
+   styles/tokens.css, sizes from its fluid --fs-* scale. */
+
+.logs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--grid-gap);
+}
+
+.logs-card {
+  overflow: hidden;
+}
+
+.logs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: calc(var(--card-pad) * 0.6) var(--card-pad);
+  border-bottom: 1px solid var(--dc-line);
+}
+
+.logs-toolbar-left,
+.logs-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logs-unit {
+  padding: 1px 8px;
+  border: 1px solid var(--dc-btn-border);
+  border-radius: var(--radius-pill);
+  color: var(--dc-value);
+  font-size: var(--fs-xs);
+}
+
+.logs-count {
+  color: var(--dc-faint);
+  font-size: var(--fs-xs);
+}
+
+.logs-search {
+  width: 240px;
+  max-width: 100%;
+}
+
+.logs-search-icon {
+  color: var(--dc-ghost);
+}
+
+.logs-lines {
+  width: 120px;
+}
+
+.logs-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.logs-box {
+  height: calc(100dvh - 300px);
+  min-height: 320px;
+  overflow: auto;
+  padding: 10px 0;
+  background: var(--bg-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.logs-line {
+  display: flex;
+  gap: 12px;
+  padding: 1px var(--card-pad);
+  color: var(--dc-value);
+}
+
+.logs-line:hover {
+  background: var(--dc-hover);
+}
+
+.logs-time {
+  flex: none;
+  color: var(--dc-ghost);
+  white-space: nowrap;
+}
+
+.logs-ident {
+  flex: none;
+  color: var(--dc-blue);
+  white-space: nowrap;
+}
+
+.logs-msg {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.logs-line.is-warn .logs-msg {
+  color: var(--color-warning);
+}
+
+.logs-line.is-err {
+  background: var(--error-soft);
+}
+
+.logs-line.is-err .logs-msg {
+  color: var(--color-error);
+}
+
+.logs-empty {
+  padding: 24px var(--card-pad);
+  color: var(--text-tertiary);
+}
+
+.logs-hint {
+  margin-top: 6px;
+  color: var(--dc-faint);
+  font-size: var(--fs-xs);
+}
+
+.logs-empty.is-err {
+  color: var(--color-error);
+}
+
+.logs-stale {
+  padding: 8px var(--card-pad);
+  border-top: 1px solid var(--dc-line);
+  color: var(--color-warning);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 768px) {
+  .logs-toolbar-right {
+    width: 100%;
+  }
+
+  .logs-search {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  .logs-box {
+    height: calc(100dvh - 380px);
+    font-size: var(--fs-xs);
+  }
+
+  /* Phones: timestamp and source stack above the message. */
+  .logs-line {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .logs-msg {
+    flex: 1 1 100%;
+  }
+}

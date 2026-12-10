@@ -1,7 +1,7 @@
 /* OverviewPage.css — a 1:1 translation of the designer's mock
-   (VPN Monitor.dc.html) inline styles into classes. Dark-mode values are the
-   mock's exact hex colors, consumed through the --dc-* / semantic variables
-   defined in styles/tokens.css; light mode falls back to approximations.
+   (VPN Monitor.dc.html) inline styles into classes. Colors are the mock's exact
+   hex values, consumed through the --dc-* / semantic variables defined in
+   styles/tokens.css.
    Shared card chrome (.dc-card, .dc-card-head, .dc-klabel, .dc-dash,
    .dc-vsep) lives in styles/dc.css. */
 

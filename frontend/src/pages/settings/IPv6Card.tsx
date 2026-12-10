@@ -1,4 +1,4 @@
-import { Modal, Switch, message } from 'antd';
+import { App, Switch } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { HttpError, put } from '@/api/http';
@@ -30,6 +30,7 @@ function errorMessage(error: unknown): string {
 // few seconds), then the real state is re-fetched from the server rather than
 // trusted optimistically.
 export default function IPv6Card({ service, title }: IPv6CardProps) {
+  const { modal, message } = App.useApp();
   const queryClient = useQueryClient();
   const ipv6Query = useIPv6(service);
   const state = ipv6Query.data?.state ?? 'unknown';
@@ -49,7 +50,7 @@ export default function IPv6Card({ service, title }: IPv6CardProps) {
   });
 
   const confirmToggle = (enabled: boolean) => {
-    Modal.confirm({
+    modal.confirm({
       title: `${enabled ? 'Enable' : 'Disable'} IPv6?`,
       content: 'Restart required. All connected clients will be disconnected for a few seconds.',
       okText: enabled ? 'Enable' : 'Disable',

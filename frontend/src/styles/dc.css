@@ -9,8 +9,8 @@
         (Table, Segmented, Input, Button, Tag, Modal, Empty, …) onto the same
         flat surfaces, hairline borders and micro-type headers.
 
-   All colors come from the dc/semantic custom properties in tokens.css, so
-   everything here flips with body.dark/body.light; all font sizes come from
+   All colors come from the dc/semantic custom properties in tokens.css; all
+   font sizes come from
    the fluid --fs-* scale there. Loaded by all three entries right after
    page-cards.css.
    ========================================================================== */

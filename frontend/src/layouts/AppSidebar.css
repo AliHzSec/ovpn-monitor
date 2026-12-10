@@ -1,8 +1,8 @@
 /* AppSidebar.css — reskinned after the designer's mock (VPN Monitor.dc.html):
    200px rail on the page background with a hairline right border, dot markers
    instead of icons, flat hover/active surfaces and a plain-text logout at the
-   bottom. Collapse/pin, theme toggle and the mobile drawer are kept. antd CSS
-   variables use the 'ovpn' cssVar key (see src/hooks/useTheme.tsx). */
+   bottom. Collapse/pin and the mobile drawer are kept. antd CSS variables use
+   the 'ovpn' cssVar key (see src/theme.tsx). */
 
 .ant-sidebar {
   flex: 0 0 var(--sider-rail, 72px);
@@ -74,8 +74,7 @@
   flex-shrink: 0;
 }
 
-.brand-actions .sidebar-pin,
-.brand-actions .sidebar-theme-cycle {
+.brand-actions .sidebar-pin {
   width: 32px;
   height: 32px;
 }
@@ -271,10 +270,9 @@
   min-height: 0;
 }
 
-/* — pin / theme buttons — */
+/* — pin button — */
 
-.sidebar-pin,
-.sidebar-theme-cycle {
+.sidebar-pin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -294,17 +292,14 @@
 }
 
 .sidebar-pin:hover,
-.sidebar-pin:focus-visible,
-.sidebar-theme-cycle:hover,
-.sidebar-theme-cycle:focus-visible {
+.sidebar-pin:focus-visible {
   background-color: var(--dc-hover);
   color: var(--text);
   transform: scale(1.08);
   outline: none;
 }
 
-.sidebar-pin .anticon,
-.sidebar-theme-cycle .anticon {
+.sidebar-pin .anticon {
   font-size: var(--icon-md);
 }
 

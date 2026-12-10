@@ -568,18 +568,6 @@ export default function Sparkline(props: SparklineProps) {
     );
   }, [points, hasSeries2, hasSeries3, valueMin, valueMax]);
 
-  useEffect(() => {
-    const redraw = () => plotRef.current?.redraw(false);
-    const moBody = new MutationObserver(redraw);
-    moBody.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    const moRoot = new MutationObserver(redraw);
-    moRoot.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => {
-      moBody.disconnect();
-      moRoot.disconnect();
-    };
-  }, []);
-
   return (
     <div
       className="sparkline-container"

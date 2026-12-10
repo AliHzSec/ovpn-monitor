@@ -6,14 +6,11 @@ import type { MenuProps } from 'antd';
 import {
   CloseOutlined,
   MenuOutlined,
-  MoonOutlined,
   PushpinFilled,
   PushpinOutlined,
-  SunOutlined,
 } from '@ant-design/icons';
 
 import { useServerStats } from '@/api/queries/useServerStats';
-import { useTheme } from '@/hooks/useTheme';
 import './AppSidebar.css';
 
 const RAIL_WIDTH = 72;
@@ -42,27 +39,7 @@ function navDot() {
   return <span className="sb-dot" />;
 }
 
-// Light/dark toggle, mirroring 3x-ui's sidebar theme button: sun in dark mode
-// (switch to light), moon in light mode (switch to dark).
-function ThemeToggleButton({ id, isDark, onToggle }: { id: string; isDark: boolean; onToggle: () => void }) {
-  const ariaLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
-  return (
-    <button
-      id={id}
-      type="button"
-      className="sidebar-theme-cycle"
-      aria-label={ariaLabel}
-      title={ariaLabel}
-      onClick={onToggle}
-    >
-      {isDark ? <SunOutlined /> : <MoonOutlined />}
-    </button>
-  );
-}
-
 export default function AppSidebar() {
-  const { isDark, toggleTheme } = useTheme();
-  const currentTheme = isDark ? ('dark' as const) : ('light' as const);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { data: stats } = useServerStats();
@@ -101,9 +78,11 @@ export default function AppSidebar() {
   // settings sections match exactly; everything else falls back to Overview.
   const selectedKey = pathname.startsWith('/panel/clients')
     ? '/panel/clients'
-    : pathname.startsWith('/settings')
-      ? pathname
-      : '/panel';
+    : pathname.startsWith('/panel/logs')
+      ? '/panel/logs'
+      : pathname.startsWith('/settings')
+        ? pathname
+        : '/panel';
 
   const onSettings = pathname.startsWith('/settings');
   const [openKeys, setOpenKeys] = useState<string[]>(() => (onSettings ? ['/settings'] : []));
@@ -143,6 +122,7 @@ export default function AppSidebar() {
       ),
       title: '',
     },
+    { key: '/panel/logs', icon: navDot(), label: 'Service Logs', title: '' },
     {
       key: '/settings',
       icon: navDot(),
@@ -164,7 +144,7 @@ export default function AppSidebar() {
       onMouseLeave={() => updateHovered(false)}
     >
       <Layout.Sider
-        theme={currentTheme}
+        theme="dark"
         width={SIDER_WIDTH}
         collapsedWidth={RAIL_WIDTH}
         collapsed={railCollapsed}
@@ -186,12 +166,11 @@ export default function AppSidebar() {
               >
                 {pinned ? <PushpinFilled /> : <PushpinOutlined />}
               </button>
-              <ThemeToggleButton id="theme-cycle" isDark={isDark} onToggle={toggleTheme} />
             </div>
           )}
         </div>
         <Menu
-          theme={currentTheme}
+          theme="dark"
           mode="inline"
           selectedKeys={[selectedKey]}
           openKeys={railCollapsed ? undefined : openKeys}
@@ -201,7 +180,7 @@ export default function AppSidebar() {
           onClick={onMenuClick}
         />
         <Menu
-          theme={currentTheme}
+          theme="dark"
           mode="inline"
           selectedKeys={[selectedKey]}
           className="sider-utility"
@@ -214,7 +193,6 @@ export default function AppSidebar() {
         placement="left"
         closable={false}
         open={drawerOpen}
-        rootClassName={currentTheme}
         size="min(82vw, 320px)"
         styles={{
           wrapper: { padding: 0 },
@@ -229,7 +207,6 @@ export default function AppSidebar() {
             <span className="drawer-brand">Server Monitor</span>
           </div>
           <div className="drawer-header-actions">
-            <ThemeToggleButton id="theme-cycle-drawer" isDark={isDark} onToggle={toggleTheme} />
             <button
               className="drawer-close"
               type="button"
@@ -241,7 +218,7 @@ export default function AppSidebar() {
           </div>
         </div>
         <Menu
-          theme={currentTheme}
+          theme="dark"
           mode="inline"
           selectedKeys={[selectedKey]}
           openKeys={openKeys}
@@ -254,7 +231,7 @@ export default function AppSidebar() {
           }}
         />
         <Menu
-          theme={currentTheme}
+          theme="dark"
           mode="inline"
           selectedKeys={[selectedKey]}
           className="drawer-menu drawer-utility"

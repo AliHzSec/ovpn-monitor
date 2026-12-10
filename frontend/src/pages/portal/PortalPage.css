@@ -1,6 +1,6 @@
 /* PortalPage.css — client-facing portal in the dc design language (see
    styles/dc.css): flat hairline topbar, dc stat cards, mono values. Colors
-   come from the body.light/body.dark custom properties in styles/tokens.css. */
+   come from the custom properties in styles/tokens.css. */
 
 .portal-page {
   min-height: 100dvh;

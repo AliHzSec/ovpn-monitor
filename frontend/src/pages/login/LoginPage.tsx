@@ -1,15 +1,8 @@
 import { useState } from 'react';
 import { Button, Form, Input } from 'antd';
-import {
-  LockOutlined,
-  LoginOutlined,
-  MoonOutlined,
-  SunOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { LockOutlined, LoginOutlined, UserOutlined } from '@ant-design/icons';
 
 import { HttpError, postForm } from '@/api/http';
-import { useTheme } from '@/hooks/useTheme';
 
 import './LoginPage.css';
 
@@ -24,11 +17,8 @@ interface LoginFormValues {
 // ones with 401 JSON {"error":"Invalid username or password"} — the clean
 // contract consumed below.
 export function LoginPage() {
-  const { isDark, toggleTheme } = useTheme();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  const themeLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
 
   const onFinish = async (values: LoginFormValues) => {
     setError(null);
@@ -53,17 +43,6 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
-      <Button
-        id="login-theme-cycle"
-        className="login-theme-toggle"
-        shape="circle"
-        size="large"
-        aria-label={themeLabel}
-        title={themeLabel}
-        icon={isDark ? <SunOutlined /> : <MoonOutlined />}
-        onClick={toggleTheme}
-      />
-
       <div className="login-card">
         <div className="login-header">
           <div className="login-brand">

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os/exec"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -65,6 +66,49 @@ func registerAPI(mux *http.ServeMux, d Deps) {
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"ok":     true,
 			"active": sysinfo.ServiceActive(unit),
+		})
+	})))
+
+	// Service logs: the tail of the unit's systemd journal. Same fixed key set
+	// as service control; lines is clamped and priority is whitelisted, so no
+	// request value reaches journalctl unchecked.
+	mux.Handle("GET /api/service/{name}/logs", auth.APIAuthMiddleware(d.Sessions, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		unit, known := serviceUnits[r.PathValue("name")]
+		if !known {
+			http.Error(w, "Unknown service", http.StatusBadRequest)
+			return
+		}
+		q := r.URL.Query()
+		lines := 400
+		if v := q.Get("lines"); v != "" {
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 1 {
+				http.Error(w, "Invalid lines", http.StatusBadRequest)
+				return
+			}
+			lines = min(n, 5000)
+		}
+		priority := q.Get("priority")
+		if _, ok := sysinfo.LogPriorities[priority]; !ok {
+			http.Error(w, "Invalid priority", http.StatusBadRequest)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		entries, err := sysinfo.ServiceLogs(ctx, unit, lines, priority)
+		w.Header().Set("Content-Type", "application/json")
+		if err != nil {
+			d.Logger.Error("reading service logs failed", "unit", unit, "err", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"unit":  unit,
+				"error": "could not read the journal for " + unit,
+			})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"unit":    unit,
+			"entries": entries,
 		})
 	})))
 

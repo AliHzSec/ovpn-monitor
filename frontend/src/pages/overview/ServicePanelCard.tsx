@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, message } from 'antd';
+import { App } from 'antd';
 
 import { post } from '@/api/http';
 import { useServerStats } from '@/api/queries/useServerStats';
@@ -23,6 +23,7 @@ function capitalize(value: string): string {
 // action buttons. Action plumbing (confirm modal, freeze-while-pending, WS
 // reconcile) is the same logic the previous antd-button ServiceCard ran.
 export default function ServicePanelCard({ service, title }: ServicePanelCardProps) {
+  const { modal, message } = App.useApp();
   const { data, dataUpdatedAt } = useServerStats();
   const [pendingAction, setPendingAction] = useState<ServiceAction | null>(null);
   // Freeze pins the displayed status to the query snapshot that was current
@@ -54,7 +55,7 @@ export default function ServicePanelCard({ service, title }: ServicePanelCardPro
   };
 
   const confirmAction = (action: ServiceAction) => {
-    Modal.confirm({
+    modal.confirm({
       title: `${capitalize(action)} ${title}?`,
       content: 'Active VPN connections will be affected.',
       okText: capitalize(action),

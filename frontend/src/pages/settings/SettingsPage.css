@@ -1,7 +1,7 @@
 /* SettingsPage.css — settings sections in the dc design language (see
    styles/dc.css): the section form is a dc card whose rows are separated by
    hairlines, inputs ride the shared dc input skin. Colors come from the
-   body.light/body.dark custom properties in styles/tokens.css. */
+   custom properties in styles/tokens.css. */
 
 .settings-page .page-grid {
   max-width: 880px;

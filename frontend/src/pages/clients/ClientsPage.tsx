@@ -1,12 +1,10 @@
 // pages/clients/ClientsPage.tsx — React port of the legacy #page-clients
 // section of templates/dashboard.html, restyled with antd.
 //
-// Behavioral note (approved fix vs. the legacy page): the legacy "Online" tab
-// fetched ?filter=today and filtered client-side, so its traffic numbers were
-// today's only. Here the Online tab fetches ?filter=all and filters on
-// `online === true` — the server-computed live signal (OpenVPN status-log
-// watcher + WireGuard handshakes) — so the traffic column shows all-time
-// totals consistently across tabs.
+// Online tab: fetches ?filter=current, which sums only still-open sessions, so
+// the traffic column shows each client's current-connection usage. Rows are
+// filtered on `online === true` — the server-computed live signal (OpenVPN
+// status-log watcher + WireGuard handshakes).
 //
 // Period tabs (Today / 7 Days / 30 Days): /api/clients LEFT JOINs sessions
 // inside the window, so it returns EVERY registered client and merely zeroes
@@ -64,10 +62,10 @@ function parseFilter(raw: string | null): FilterKey {
   return raw && (FILTER_KEYS as string[]).includes(raw) ? (raw as FilterKey) : DEFAULT_FILTER;
 }
 
-// The Online tab is a live-status view over the full dataset, not a traffic
-// period; every other tab maps 1:1 onto the server-side traffic filter.
+// The Online tab shows current-session usage (open sessions only); every other
+// tab maps 1:1 onto the server-side traffic filter.
 function apiFilterFor(filter: FilterKey): string {
-  return filter === 'online' ? 'all' : filter;
+  return filter === 'online' ? 'current' : filter;
 }
 
 function isPeriod(filter: FilterKey): boolean {
@@ -161,7 +159,7 @@ export function ClientsPage() {
   }, [clients, filter]);
 
   // Stat cards: the Clients card always describes the full registered set;
-  // the Traffic card sums the fetched period (all-time on the Online tab).
+  // the Traffic card sums the fetched period (current sessions on the Online tab).
   const stats = useMemo(() => {
     const total = clients.length;
     const online = clients.filter((c) => c.online).length;
@@ -173,7 +171,7 @@ export function ClientsPage() {
     return { total, online, offline, pctOn, pctOff, recv, sent, traffic: recv + sent };
   }, [clients]);
 
-  const periodLabel = filter === 'online' ? FILTER_LABELS.all : FILTER_LABELS[filter];
+  const periodLabel = filter === 'online' ? 'Current' : FILTER_LABELS[filter];
 
   // Table view: tab rows, then search, then sort.
   const visible = useMemo(() => {
