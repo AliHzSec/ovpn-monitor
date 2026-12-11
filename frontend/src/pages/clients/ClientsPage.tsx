@@ -6,7 +6,7 @@
 // current connection. Rows are filtered on `online === true` — the server-computed live signal (OpenVPN
 // status-log watcher + WireGuard handshakes).
 //
-// Period tabs (Today / 7 Days / 30 Days): /api/clients LEFT JOINs sessions
+// Period tabs (Today / 7 / 15 / 30 / 60 / 90 Days): /api/clients LEFT JOINs sessions
 // inside the window, so it returns EVERY registered client and merely zeroes
 // the traffic of the ones that were idle in that period. The table therefore
 // keeps only clients with activity in the window (see activeInPeriod).
@@ -30,7 +30,7 @@ import { formatBytes, relativeTime, relativeTimeShort } from '@/utils/format';
 
 import './ClientsPage.css';
 
-type FilterKey = 'online' | 'today' | 'week' | 'month' | 'all';
+type FilterKey = 'online' | 'today' | 'week' | '15d' | 'month' | '60d' | '90d' | 'all';
 type SortCol = 'name' | 'status' | 'total' | 'time';
 type SortOrder = 'ascend' | 'descend';
 
@@ -45,7 +45,10 @@ const FILTER_LABELS: Record<FilterKey, string> = {
   online: 'Online',
   today: 'Today',
   week: '7 days',
+  '15d': '15 days',
   month: '30 days',
+  '60d': '60 days',
+  '90d': '90 days',
   all: 'All time',
 };
 
@@ -56,7 +59,10 @@ const EMPTY_TEXT: Record<FilterKey, { title: string; sub: string }> = {
   online: { title: 'No clients online right now', sub: 'Connected clients appear here live' },
   today: { title: 'No client activity today', sub: 'Try a longer period or clear the search' },
   week: { title: 'No client activity in the last 7 days', sub: 'Try a longer period or clear the search' },
-  month: { title: 'No client activity in the last 30 days', sub: 'Try All time or clear the search' },
+  '15d': { title: 'No client activity in the last 15 days', sub: 'Try a longer period or clear the search' },
+  month: { title: 'No client activity in the last 30 days', sub: 'Try a longer period or clear the search' },
+  '60d': { title: 'No client activity in the last 60 days', sub: 'Try a longer period or clear the search' },
+  '90d': { title: 'No client activity in the last 90 days', sub: 'Try All time or clear the search' },
   all: { title: 'No clients found', sub: 'Try adjusting the search term' },
 };
 
@@ -71,7 +77,7 @@ function apiFilterFor(filter: FilterKey): string {
 }
 
 function isPeriod(filter: FilterKey): boolean {
-  return filter === 'today' || filter === 'week' || filter === 'month';
+  return filter !== 'online' && filter !== 'all';
 }
 
 // A client counts as active in a period window when it is connected now, moved

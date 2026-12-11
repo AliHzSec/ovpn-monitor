@@ -61,7 +61,10 @@ type ClientStats = Pick<
 const FILTERS = [
   { value: 'today', label: 'Today' },
   { value: 'week', label: '7 days' },
+  { value: '15d', label: '15 days' },
   { value: 'month', label: '30 days' },
+  { value: '60d', label: '60 days' },
+  { value: '90d', label: '90 days' },
   { value: 'all', label: 'All time' },
 ] as const;
 
@@ -106,20 +109,9 @@ export function PortalPage() {
     placeholderData: keepPreviousData,
   });
 
-  // All Time card: fetched once on load, deliberately NOT on the refresh
-  // interval and keyed separately so selecting the "All Time" filter never
-  // piggybacks on (or re-triggers) this card's data.
-  const allTimeQuery = useQuery({
-    queryKey: ['portal-alltime'],
-    queryFn: () => get<ClientStats>('/api/client-stats', { params: { filter: 'all' } }),
-    staleTime: Infinity,
-  });
-
   const usage = usageQuery.isError ? null : (usageQuery.data ?? null);
-  const allTime = allTimeQuery.isError ? null : (allTimeQuery.data ?? null);
 
   const filterLabel = FILTERS.find((f) => f.value === filter)?.label ?? 'Today';
-
 
   const connectedSince = formatDateTime(portal.connected_since, portal.timezone);
   const lastSeen = formatDateTime(portal.last_seen, portal.timezone);
@@ -166,7 +158,6 @@ export function PortalPage() {
             />
           </div>
 
-          {/* Stats row: Usage (filtered) + All Time */}
           <div className="portal-stats-grid">
             <section className="portal-stat-card c-usage">
               <div className="portal-stat-card-title">
@@ -194,35 +185,6 @@ export function PortalPage() {
               </div>
             </section>
 
-            <section className="portal-stat-card c-alltime">
-              <div className="portal-stat-card-title">
-                All time
-              </div>
-              <div className="portal-stat-rows">
-                <StatRow
-                  dotColor="var(--text-secondary)"
-                  label="Total"
-                  value={
-                    allTime ? statText(allTime.total_traffic_readable, allTime.total_traffic) : EMPTY
-                  }
-                  valueClass="traffic-total"
-                />
-                <StatRow
-                  dotColor="var(--recv-color)"
-                  label="Download"
-                  value={
-                    allTime ? statText(allTime.bytes_received_readable, allTime.bytes_received) : EMPTY
-                  }
-                  valueClass="recv"
-                />
-                <StatRow
-                  dotColor="var(--sent-color)"
-                  label="Upload"
-                  value={allTime ? statText(allTime.bytes_sent_readable, allTime.bytes_sent) : EMPTY}
-                  valueClass="sent"
-                />
-              </div>
-            </section>
           </div>
         </main>
       </div>

@@ -94,16 +94,14 @@
 
 /* ── STAT CARDS ── */
 
+/* A single Usage card: cap its width so it doesn't stretch across the
+   980px main column. */
 .portal-stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--grid-gap);
-}
-
-@media (max-width: 600px) {
-  .portal-stats-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
 }
 
 .portal-stat-card {

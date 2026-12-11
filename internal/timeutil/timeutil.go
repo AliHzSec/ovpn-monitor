@@ -54,8 +54,8 @@ func LoadZone(name string) *time.Location {
 	return loc
 }
 
-// Period is a traffic-report window ("today", "week", "month", "current", or
-// unbounded). Cutoff is the inclusive lower bound in Unix seconds; it is only
+// Period is a traffic-report window ("today", "week", "15d", "month", "60d",
+// "90d", "current", or unbounded). Cutoff is the inclusive lower bound in Unix seconds; it is only
 // meaningful when Bounded is true.
 type Period struct {
 	Kind    string
@@ -66,8 +66,8 @@ type Period struct {
 // PeriodFor resolves a filter name into a Period evaluated at now in loc.
 //
 // "today" starts at local midnight in the panel timezone, so the boundary
-// follows the admin's calendar day rather than the server's. "week" and
-// "month" are calendar-relative (AddDate in loc), which keeps them correct
+// follows the admin's calendar day rather than the server's. "week", "15d",
+// "month", "60d" and "90d" are calendar-relative (AddDate in loc), which keeps them correct
 // across DST transitions. The result is always an absolute instant, so stored
 // data is compared without any timezone interpretation.
 func PeriodFor(filter string, loc *time.Location, now time.Time) Period {
@@ -81,8 +81,14 @@ func PeriodFor(filter string, loc *time.Location, now time.Time) Period {
 		return Period{Kind: "today", Cutoff: time.Date(y, m, d, 0, 0, 0, 0, loc).Unix(), Bounded: true}
 	case "week":
 		return Period{Kind: "week", Cutoff: local.AddDate(0, 0, -7).Unix(), Bounded: true}
+	case "15d":
+		return Period{Kind: "15d", Cutoff: local.AddDate(0, 0, -15).Unix(), Bounded: true}
 	case "month":
 		return Period{Kind: "month", Cutoff: local.AddDate(0, -1, 0).Unix(), Bounded: true}
+	case "60d":
+		return Period{Kind: "60d", Cutoff: local.AddDate(0, 0, -60).Unix(), Bounded: true}
+	case "90d":
+		return Period{Kind: "90d", Cutoff: local.AddDate(0, 0, -90).Unix(), Bounded: true}
 	case "current":
 		return Period{Kind: "current"}
 	default:

@@ -46,7 +46,7 @@ func joinCondition(kind string) string {
 		// and sessions that ended today. A still-open session that began before
 		// midnight only over-counts its (small) pre-midnight portion.
 		return ` AND (s.connected_since >= ? OR s.disconnected_at IS NULL OR s.disconnected_at >= ?)`
-	case "week", "month":
+	case "week", "15d", "month", "60d", "90d":
 		// Longer windows: include sessions that started within the window, or
 		// closed sessions that ended within it. Deliberately exclude still-open
 		// sessions that began before the window, whose full cumulative bytes

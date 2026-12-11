@@ -56,6 +56,17 @@ func TestPeriodWeekAcrossDST(t *testing.T) {
 	}
 }
 
+func TestPeriodDayWindows(t *testing.T) {
+	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
+	for filter, days := range map[string]int{"15d": 15, "60d": 60, "90d": 90} {
+		p := PeriodFor(filter, time.UTC, now)
+		want := now.AddDate(0, 0, -days).Unix()
+		if !p.Bounded || p.Kind != filter || p.Cutoff != want {
+			t.Errorf("%s = %+v, want bounded cutoff %d", filter, p, want)
+		}
+	}
+}
+
 func TestPeriodUnbounded(t *testing.T) {
 	now := time.Now()
 	if p := PeriodFor("all", time.UTC, now); p.Bounded || p.Kind != "" {
